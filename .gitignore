@@ -1,0 +1,18 @@
+# Python virtual environment
+.venv/
+env/
+venv/
+ENV/
+
+# Byte-compiled / optimized / DLL files
+__pycache__/
+*.py[cod]
+*$py.class
+
+# Data and Models (Keep scripts, ignore huge data files)
+*.csv
+*.pkl
+*.png
+
+# VS Code settings
+.vscode/

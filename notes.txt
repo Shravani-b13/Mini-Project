@@ -1,0 +1,9 @@
+Day 1: The Input Parser (The Data Bridge)Goal: Create a "Contract" that defines what data you need.Task: Write a Python script using Pydantic to define a StudySession object.Action: Even if Member 1 hasn't finished, you decide the format. Tell them: "I expect a JSON with subject_name, chapters_total, chapters_done, and deadline."Code Tip: Use from pydantic import BaseModel to create your schema.
+
+Day 2: The Pattern Matcher (The ML Profile)Goal: Use K-Means Clustering to categorize student behaviors.Task: Create a "dummy" dataset with 100 rows of fake student data (e.g., high study hours but low quiz scores).Action: Train a KMeans model from scikit-learn to group these into 3 clusters: "Steady Learners," "Crammers," and "At-Risk."Why? This tells your system how to treat the student, not just what they are studying.
+
+Day 3: The Time Allocator (The Optimizer)Goal: Solve the "How many hours per subject?" math problem.Task: Write a function that takes the "Cluster" from Day 2 and the "Workload" from Day 1.Action: Create a Priority Score.Formula: $Priority = \frac{(Chapters\_Left \times Difficulty)}{Days\_Remaining}$Output: A dictionary like {"Math": 3.5 hours, "History": 1 hour}.
+
+Day 4: The Regenerator (The Adaptive Engine)Goal: Handle failure. What happens when a student fails a quiz?Task: Create a "Trigger" function.Action: Write a function on_quiz_fail(topic_id). If called, it should automatically boost the Priority Score of that topic and "push" other topics to later in the week.
+
+Day 5: The Service Layer (Connecting it all)Goal: Turn your scripts into an API using FastAPI.Task: Wrap your logic in two endpoints:POST /process-input: To receive data from Member 1.GET /generate-plan: To send the final schedule to Member 3.
