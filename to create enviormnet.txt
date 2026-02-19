@@ -1,5 +1,0 @@
-to create enviormnet 
-
-python -m venv .venv
-
-.venv\Scripts\activate : to activate the environment 
