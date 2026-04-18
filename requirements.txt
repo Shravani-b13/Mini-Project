@@ -1,0 +1,6 @@
+flask
+pymysql
+sqlalchemy
+pandas
+numpy
+python-dotenv
