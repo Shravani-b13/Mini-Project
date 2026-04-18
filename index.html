@@ -1,0 +1,84 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Smart Study Planner</title>
+    <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+<div class="auth-wrapper">
+    <div class="auth-card">
+        <h2>Smart Study Planner</h2>
+
+        <div class="auth-tabs">
+            <div class="auth-tab active" onclick="switchTab('login')">Login</div>
+            <div class="auth-tab" onclick="switchTab('signup')">Sign Up</div>
+        </div>
+
+        <div id="alert" class="alert"></div>
+
+        <!-- Login Form -->
+        <div id="login-form">
+            <div class="form-group">
+                <label>Email</label>
+                <input type="email" id="login-email" placeholder="your@email.com">
+            </div>
+            <div class="form-group">
+                <label>Password</label>
+                <input type="password" id="login-password" placeholder="••••••">
+            </div>
+            <button class="btn btn-primary btn-full" onclick="login()">Login</button>
+        </div>
+
+        <!-- Signup Form -->
+        <div id="signup-form" style="display:none">
+            <div class="form-group">
+                <label>Full Name</label>
+                <input type="text" id="signup-name" placeholder="Sharvani Birajdar">
+            </div>
+            <div class="form-group">
+                <label>Email</label>
+                <input type="email" id="signup-email" placeholder="your@email.com">
+            </div>
+            <div class="form-group">
+                <label>Password</label>
+                <input type="password" id="signup-password" placeholder="Min 6 characters">
+            </div>
+            <div class="form-group">
+                <label>Phone (optional)</label>
+                <input type="text" id="signup-phone" placeholder="9999999999">
+            </div>
+            <div class="form-group">
+                <label>Course / Branch</label>
+                <input type="text" id="signup-course" placeholder="CS Engineering Year 3">
+            </div>
+            <div class="form-group">
+                <label>Preferred Study Slot</label>
+                <select id="signup-slot">
+                    <option value="MORNING">Morning</option>
+                    <option value="AFTERNOON">Afternoon</option>
+                    <option value="NIGHT">Night</option>
+                </select>
+            </div>
+            <div class="form-group">
+                <label>Learning Style</label>
+                <select id="signup-style">
+                    <option value="PRACTICE">Practice Questions</option>
+                    <option value="READING">Reading</option>
+                    <option value="REVISION">Revision Heavy</option>
+                    <option value="MIXED">Mixed</option>
+                </select>
+            </div>
+            <div class="form-group">
+                <label>Daily Study Hours</label>
+                <input type="number" id="signup-hours" min="1" max="12" placeholder="4">
+            </div>
+            <button class="btn btn-primary btn-full" onclick="signup()">Create Account</button>
+        </div>
+    </div>
+</div>
+<script src="js/api.js"></script>
+<script src="js/auth.js"></script>
+</body>
+</html>

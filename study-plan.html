@@ -1,0 +1,290 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Study Plan — Smart Study Planner</title>
+    <link rel="stylesheet" href="css/style.css">
+    <style>
+        .calendar-nav {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            margin-bottom: 1rem;
+        }
+        .calendar-nav h3 {
+            font-size: 1.1rem;
+            font-weight: 600;
+            color: #2b6cb0;
+        }
+        .cal-btn {
+            background: #e2e8f0;
+            border: none;
+            border-radius: 6px;
+            padding: 6px 14px;
+            cursor: pointer;
+            font-size: 0.9rem;
+            font-weight: 500;
+            color: #2d3748;
+            transition: background 0.15s;
+        }
+        .cal-btn:hover { background: #cbd5e0; }
+
+        .calendar-grid {
+            display: grid;
+            grid-template-columns: repeat(7, 1fr);
+            gap: 4px;
+        }
+        .cal-day-header {
+            text-align: center;
+            font-size: 0.75rem;
+            font-weight: 600;
+            color: #718096;
+            padding: 6px 0;
+        }
+        .cal-day {
+            min-height: 80px;
+            border: 1.5px solid #e2e8f0;
+            border-radius: 8px;
+            padding: 4px;
+            cursor: pointer;
+            transition: border-color 0.15s;
+            background: white;
+            position: relative;
+        }
+        .cal-day:hover { border-color: #2b6cb0; }
+        .cal-day.today {
+            border-color: #2b6cb0;
+            background: #ebf8ff;
+        }
+        .cal-day.other-month {
+            background: #f7fafc;
+            opacity: 0.5;
+        }
+        .cal-day.has-items { border-color: #90cdf4; }
+        .cal-day.all-done { background: #f0fff4; border-color: #9ae6b4; }
+
+        .cal-date {
+            font-size: 0.8rem;
+            font-weight: 600;
+            color: #4a5568;
+            margin-bottom: 3px;
+        }
+        .cal-day.today .cal-date { color: #2b6cb0; }
+
+        .cal-dot {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 2px;
+            margin-top: 2px;
+        }
+        .dot {
+            width: 8px;
+            height: 8px;
+            border-radius: 50%;
+        }
+        .dot-study    { background: #2b6cb0; }
+        .dot-quiz     { background: #d69e2e; }
+        .dot-revision { background: #38a169; }
+        .dot-done     { background: #cbd5e0; }
+
+        .cal-count {
+            font-size: 0.65rem;
+            color: #718096;
+            margin-top: 2px;
+        }
+
+        /* Day detail panel */
+        .day-detail {
+            display: none;
+            margin-top: 1rem;
+        }
+        .day-detail.show { display: block; }
+        .day-detail-header {
+            font-size: 1rem;
+            font-weight: 600;
+            margin-bottom: 0.8rem;
+            color: #2b6cb0;
+        }
+
+        .legend {
+            display: flex;
+            gap: 1rem;
+            margin-bottom: 1rem;
+            flex-wrap: wrap;
+        }
+        .legend-item {
+            display: flex;
+            align-items: center;
+            gap: 5px;
+            font-size: 0.8rem;
+            color: #718096;
+        }
+
+        .tab-row {
+            display: flex;
+            gap: 8px;
+            margin-bottom: 1rem;
+        }
+        .tab {
+            padding: 7px 16px;
+            border-radius: 20px;
+            border: 1.5px solid #e2e8f0;
+            background: white;
+            font-size: 0.85rem;
+            cursor: pointer;
+            font-weight: 500;
+            color: #718096;
+            transition: all 0.15s;
+        }
+        .tab.active {
+            background: #2b6cb0;
+            color: white;
+            border-color: #2b6cb0;
+        }
+    </style>
+</head>
+<body>
+
+<nav class="navbar">
+    <h1>Smart Study Planner</h1>
+    <div>
+        <a href="dashboard.html">Dashboard</a>
+        <a href="quiz.html">Quizzes</a>
+        <a href="results.html">Results</a>
+        <button class="btn-logout" onclick="logout()">Logout</button>
+    </div>
+</nav>
+
+<div class="container">
+    <div id="alert" class="alert"></div>
+
+    <!-- Goal selector -->
+    <div class="card">
+        <div style="display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:8px">
+            <h2 class="page-title" style="margin:0">Study Plan</h2>
+            <div style="display:flex;gap:8px;align-items:center">
+                <select id="goal-select" onchange="onGoalChange()"
+                        style="padding:8px 12px;border:1.5px solid #e2e8f0;
+                               border-radius:8px;font-size:0.9rem">
+                    <option value="">Loading...</option>
+                </select>
+                <button class="btn btn-success"
+        onclick="document.getElementById('log-session-card').style.display='block'">
+    + Log Study Session
+</button><button class="btn btn-danger" onclick="triggerRegeneration()"
+        id="regen-btn">
+    Regenerate Plan (ML)
+</button>
+                <button class="btn btn-primary" onclick="generatePlan()">
+                    Generate Plan
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- View tabs -->
+    <div class="tab-row">
+        <button class="tab active" onclick="switchTab('calendar')">
+            Calendar View
+        </button>
+        <button class="tab" onclick="switchTab('today')">
+            Today
+        </button>
+        <button class="tab" onclick="switchTab('full')">
+            Full List
+        </button>
+    </div>
+    <!-- Study Session Logger -->
+<div class="card" id="log-session-card" style="display:none">
+    <h3 style="margin-bottom:1rem;font-size:1.1rem">Log Study Session</h3>
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:12px">
+        <div class="form-group">
+            <label>Topic</label>
+            <select id="log-topic-select">
+                <option value="">Select topic</option>
+            </select>
+        </div>
+        <div class="form-group">
+            <label>Date</label>
+            <input type="date" id="log-date">
+        </div>
+        <div class="form-group">
+            <label>Start Time</label>
+            <input type="time" id="log-start">
+        </div>
+        <div class="form-group">
+            <label>End Time</label>
+            <input type="time" id="log-end">
+        </div>
+    </div>
+    <div class="form-group">
+        <label>Notes (optional)</label>
+        <input type="text" id="log-notes" placeholder="What did you study?">
+    </div>
+    <div style="display:flex;gap:8px">
+        <button class="btn btn-success" onclick="submitStudyLog()">
+            Save Session
+        </button>
+        <button class="btn btn-secondary"
+                onclick="document.getElementById('log-session-card').style.display='none'">
+            Cancel
+        </button>
+    </div>
+</div>
+    <!-- Calendar View -->
+    <div id="view-calendar" class="card">
+        <div class="calendar-nav">
+            <button class="cal-btn" onclick="changeMonth(-1)">← Prev</button>
+            <h3 id="cal-month-label"></h3>
+            <button class="cal-btn" onclick="changeMonth(1)">Next →</button>
+        </div>
+
+        <div class="legend">
+            <div class="legend-item">
+                <div class="dot dot-study"></div> Study
+            </div>
+            <div class="legend-item">
+                <div class="dot dot-quiz"></div> Quiz
+            </div>
+            <div class="legend-item">
+                <div class="dot dot-revision"></div> Revision
+            </div>
+            <div class="legend-item">
+                <div class="dot dot-done"></div> Done
+            </div>
+        </div>
+
+        <div class="calendar-grid" id="cal-grid"></div>
+
+        <!-- Selected day detail -->
+        <div class="day-detail" id="day-detail">
+            <div class="day-detail-header" id="day-detail-title"></div>
+            <div id="day-detail-items"></div>
+        </div>
+    </div>
+
+    <!-- Today View -->
+    <div id="view-today" class="card" style="display:none">
+        <h3 style="margin-bottom:1rem;font-size:1.1rem">
+            Today —
+            <span id="today-date-label" style="color:#718096;font-weight:400"></span>
+        </h3>
+        <div id="today-items">
+            <div class="loader"><div class="spinner"></div>Loading...</div>
+        </div>
+    </div>
+
+    <!-- Full List View -->
+    <div id="view-full" class="card" style="display:none">
+        <h3 style="margin-bottom:1rem;font-size:1.1rem">Full Study Plan</h3>
+        <div id="full-items">
+            <div class="loader"><div class="spinner"></div>Loading...</div>
+        </div>
+    </div>
+</div>
+
+<script src="js/api.js"></script>
+<script src="js/study-plan.js"></script>
+</body>
+</html>
