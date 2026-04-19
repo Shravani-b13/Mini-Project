@@ -1,0 +1,523 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Goals — Smart Study Planner</title>
+  <link rel="stylesheet" href="../css/main.css">
+  <style>
+    .main { padding: 80px 0 48px; }
+
+    .goal-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+      gap: 16px;
+      margin-bottom: 32px;
+    }
+
+    .goal-full-card {
+      border-radius: var(--radius-lg);
+      border: 1px solid var(--border);
+      background: var(--bg-card);
+      overflow: hidden;
+      transition: var(--transition);
+      backdrop-filter: blur(12px);
+    }
+
+    .goal-full-card:hover { border-color: var(--border-2); transform: translateY(-3px); box-shadow: var(--shadow); }
+
+    .goal-card-header {
+      padding: 20px 20px 14px;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .goal-card-body { padding: 16px 20px; }
+    .goal-card-footer {
+      padding: 12px 20px;
+      border-top: 1px solid var(--border);
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .goal-title { font-family: var(--font-display); font-weight: 700; font-size: 1.05rem; margin-bottom: 6px; }
+
+    .goal-info-row {
+      display: flex;
+      justify-content: space-between;
+      font-size: 0.8rem;
+      color: var(--text-2);
+      margin-bottom: 8px;
+    }
+
+    .countdown {
+      font-family: var(--font-mono);
+      font-size: 1.6rem;
+      font-weight: 400;
+      letter-spacing: -0.02em;
+      margin: 12px 0 4px;
+    }
+
+    .topic-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      padding: 3px 10px;
+      border-radius: 20px;
+      font-size: 0.72rem;
+      font-weight: 500;
+      border: 1px solid var(--border);
+      background: var(--bg-glass);
+      margin: 3px;
+      color: var(--text-1);
+    }
+
+    /* Modal */
+    .modal-overlay {
+      display: none;
+      position: fixed;
+      inset: 0;
+      background: rgba(0,0,0,0.7);
+      backdrop-filter: blur(8px);
+      z-index: 500;
+      align-items: center;
+      justify-content: center;
+      padding: 24px;
+    }
+
+    .modal-overlay.show { display: flex; }
+
+    .modal {
+      background: var(--bg-2);
+      border: 1px solid var(--border-2);
+      border-radius: var(--radius-xl);
+      padding: 32px;
+      width: 100%;
+      max-width: 520px;
+      max-height: 90vh;
+      overflow-y: auto;
+      animation: slideUp 0.3s var(--spring);
+    }
+
+    .modal-title {
+      font-family: var(--font-display);
+      font-size: 1.3rem;
+      font-weight: 700;
+      margin-bottom: 24px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .modal-close {
+      width: 32px; height: 32px;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      background: var(--bg-glass);
+      color: var(--text-2);
+      cursor: pointer;
+      font-size: 16px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      transition: var(--transition);
+    }
+
+    .modal-close:hover { color: var(--text-0); background: var(--bg-glass2); }
+
+    /* Topic list in modal */
+    .topic-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 10px 14px;
+      border-radius: var(--radius-sm);
+      border: 1px solid var(--border);
+      background: var(--bg-glass);
+      margin-bottom: 8px;
+    }
+  </style>
+</head>
+<body>
+<div class="grid-bg"></div>
+<div class="orb orb-1"></div>
+
+<nav class="navbar">
+  <div class="nav-logo">
+    <div class="nav-logo-icon">📚</div>
+    StudyPlanner
+  </div>
+  <ul class="nav-links">
+    <li><a href="dashboard.html">Dashboard</a></li>
+    <li><a href="goals.html" class="active">Goals</a></li>
+    <li><a href="plan.html">Study Plan</a></li>
+    <li><a href="quiz.html">Quizzes</a></li>
+    <li><a href="analytics.html">Analytics</a></li>
+  </ul>
+  <div class="nav-actions">
+    <button class="btn btn-ghost btn-sm" onclick="logout()">Logout</button>
+  </div>
+</nav>
+
+<div class="page-wrapper">
+  <div class="main container">
+
+    <div class="page-header" style="padding-top:88px">
+      <div class="page-title-eyebrow">Exam Goals</div>
+      <div style="display:flex;align-items:flex-end;justify-content:space-between;flex-wrap:wrap;gap:16px">
+        <div>
+          <h1 class="page-title-main">Your exam goals</h1>
+          <p class="page-title-sub">Manage your exams, topics, and study targets.</p>
+        </div>
+        <button class="btn btn-primary" onclick="openNewGoalModal()">+ New Exam Goal</button>
+      </div>
+    </div>
+
+    <div id="alert" class="alert"></div>
+
+    <div class="goal-grid stagger" id="goals-grid">
+      <div style="grid-column:1/-1">
+        <div class="loader-overlay"><div class="spinner spinner-lg"></div><span>Loading goals...</span></div>
+      </div>
+    </div>
+
+  </div>
+</div>
+
+<!-- New Goal Modal -->
+<div class="modal-overlay" id="goal-modal">
+  <div class="modal">
+    <div class="modal-title">
+      <span>New Exam Goal</span>
+      <button class="modal-close" onclick="closeModal('goal-modal')">✕</button>
+    </div>
+    <div id="modal-alert" class="alert"></div>
+
+    <!-- Step 1: Goal -->
+    <div id="step-goal">
+      <div class="form-group">
+        <label class="form-label">Exam Name</label>
+        <input type="text" id="goal-name" class="form-control" placeholder="e.g. GATE CS 2026, CET, Sem 5">
+      </div>
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:12px">
+        <div class="form-group" style="margin:0">
+          <label class="form-label">Exam Date</label>
+          <input type="date" id="goal-deadline" class="form-control">
+        </div>
+        <div class="form-group" style="margin:0">
+          <label class="form-label">Daily Study Hours</label>
+          <input type="number" id="goal-hours" class="form-control" placeholder="4" min="1" max="16">
+        </div>
+      </div>
+      <button class="btn btn-primary btn-full" style="margin-top:20px" onclick="createGoal()">
+        Next: Add Topics →
+      </button>
+    </div>
+
+    <!-- Step 2: Topics -->
+    <div id="step-topics" style="display:none">
+      <p style="font-size:0.875rem;color:var(--text-2);margin-bottom:18px">
+        Add topics for <strong id="goal-name-display" style="color:var(--text-0)"></strong>
+      </p>
+
+      <div style="display:flex;gap:8px;margin-bottom:14px;flex-wrap:wrap">
+        <input type="text" id="topic-name" class="form-control" placeholder="Topic name e.g. CPU Scheduling" style="flex:2;min-width:150px">
+        <select id="topic-prof" class="form-control" style="flex:1;min-width:120px">
+          <option value="BEGINNER">Beginner</option>
+          <option value="INTERMEDIATE">Intermediate</option>
+          <option value="ADVANCED">Advanced</option>
+        </select>
+        <input type="number" id="topic-hours" class="form-control" placeholder="Est hrs" style="flex:0.6;min-width:80px">
+        <button class="btn btn-success" onclick="addTopic()" style="white-space:nowrap">+ Add</button>
+      </div>
+
+      <div id="topics-added" style="margin-bottom:16px"></div>
+
+      <div style="display:flex;gap:8px">
+        <button class="btn btn-primary" onclick="generatePlanAndClose()" id="gen-plan-btn" disabled>
+          Generate Plan →
+        </button>
+        <button class="btn btn-secondary" onclick="closeModal('goal-modal')">Skip for now</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Topics modal -->
+<div class="modal-overlay" id="topics-modal">
+  <div class="modal">
+    <div class="modal-title">
+      <span id="topics-modal-title">Topics</span>
+      <button class="modal-close" onclick="closeModal('topics-modal')">✕</button>
+    </div>
+
+    <div style="display:flex;gap:8px;margin-bottom:16px;flex-wrap:wrap">
+      <input type="text" id="new-topic-name" class="form-control" placeholder="New topic" style="flex:2">
+      <select id="new-topic-prof" class="form-control" style="flex:1">
+        <option value="BEGINNER">Beginner</option>
+        <option value="INTERMEDIATE">Intermediate</option>
+        <option value="ADVANCED">Advanced</option>
+      </select>
+      <button class="btn btn-success" onclick="addTopicToGoal()">Add</button>
+    </div>
+
+    <div id="topics-modal-list"></div>
+  </div>
+</div>
+
+<script src="../js/api.js"></script>
+<script>
+const student = requireLogin();
+let currentGoalId = null;
+let topicsAdded   = [];
+
+async function loadGoals() {
+  const res   = await API.getExamGoals(student.id);
+  const goals = res.data || [];
+  const grid  = document.getElementById('goals-grid');
+
+  if (goals.length === 0) {
+    grid.innerHTML = `<div style="grid-column:1/-1">
+      ${renderEmpty('🎯', 'No exam goals yet', 'Add your first exam goal to get started.', '<button class="btn btn-primary" style="margin-top:16px" onclick="openNewGoalModal()">+ Add Goal</button>')}
+    </div>`;
+    return;
+  }
+
+  const cards = await Promise.all(goals.map(async g => {
+    const tRes   = await API.getTopics(g.id);
+    const topics = tRes.data || [];
+    const days   = daysUntil(g.examDeadline);
+    const isExpired = days <= 0;
+
+    const countColor = days <= 7 ? 'var(--danger)' : days <= 21 ? 'var(--warning)' : 'var(--success)';
+
+    return `<div class="goal-full-card ${isExpired ? 'opacity-60' : ''}">
+      <div class="goal-card-header">
+        <div style="display:flex;align-items:flex-start;justify-content:space-between">
+          <div>
+            <div class="goal-title">${g.examName}</div>
+            <span class="badge ${g.status === 'ACTIVE' ? 'badge-green' : 'badge-gray'}">${g.status}</span>
+          </div>
+          ${isExpired ? '<span class="badge badge-red">Expired</span>' : ''}
+        </div>
+        <div class="countdown" style="color:${countColor}">
+          ${isExpired ? 'Ended' : days + 'd'}
+        </div>
+        <div style="font-size:0.75rem;color:var(--text-2)">
+          ${isExpired ? 'Exam was ' + formatDate(g.examDeadline) : 'until ' + formatDate(g.examDeadline)}
+        </div>
+      </div>
+
+      <div class="goal-card-body">
+        <div class="goal-info-row">
+          <span>Daily hours</span>
+          <span style="color:var(--text-0);font-weight:500">${g.dailyStudyHours}h</span>
+        </div>
+        <div class="goal-info-row">
+          <span>Topics</span>
+          <span style="color:var(--text-0);font-weight:500">${topics.length}</span>
+        </div>
+        <div style="margin-top:10px">
+          ${topics.slice(0,6).map(t =>
+            `<span class="topic-pill">
+              <span style="width:6px;height:6px;border-radius:50%;background:${t.proficiency==='BEGINNER'?'var(--danger)':t.proficiency==='INTERMEDIATE'?'var(--warning)':'var(--success)'}"></span>
+              ${t.topicName}
+            </span>`
+          ).join('')}
+          ${topics.length > 6 ? `<span class="topic-pill">+${topics.length - 6}</span>` : ''}
+        </div>
+      </div>
+
+      <div class="goal-card-footer">
+        <button class="btn btn-sm btn-secondary" onclick="openTopicsModal('${g.id}', '${g.examName}')">
+          Manage Topics
+        </button>
+        <button class="btn btn-sm btn-primary" onclick="generatePlan('${g.id}')">
+          Generate Plan
+        </button>
+        ${!isExpired ? '' : `<button class="btn btn-sm btn-danger" onclick="deleteGoal('${g.id}')">Delete</button>`}
+      </div>
+    </div>`;
+  }));
+
+  grid.innerHTML = cards.join('');
+}
+
+function openNewGoalModal() {
+  currentGoalId = null;
+  topicsAdded   = [];
+  document.getElementById('step-goal').style.display   = 'block';
+  document.getElementById('step-topics').style.display = 'none';
+  document.getElementById('topics-added').innerHTML    = '';
+  document.getElementById('goal-name').value           = '';
+  document.getElementById('goal-deadline').value       = '';
+  document.getElementById('goal-hours').value          = '';
+  document.getElementById('gen-plan-btn').disabled     = true;
+  document.getElementById('goal-modal').classList.add('show');
+}
+
+async function createGoal() {
+  const name     = document.getElementById('goal-name').value.trim();
+  const deadline = document.getElementById('goal-deadline').value;
+  const hours    = parseInt(document.getElementById('goal-hours').value);
+
+  if (!name || !deadline || !hours) {
+    showModalAlert('Fill all fields', 'error');
+    return;
+  }
+
+  try {
+    const res = await API.createExamGoal({
+      studentId: student.id, examName: name, examDeadline: deadline, dailyStudyHours: hours
+    });
+    if (res.success) {
+      currentGoalId = res.data.id;
+      document.getElementById('goal-name-display').textContent = name;
+      document.getElementById('step-goal').style.display   = 'none';
+      document.getElementById('step-topics').style.display = 'block';
+      toast('Exam goal created!', 'success');
+    } else {
+      showModalAlert(res.message || 'Failed', 'error');
+    }
+  } catch (e) {
+    showModalAlert('Connection error', 'error');
+  }
+}
+
+async function addTopic() {
+  const name = document.getElementById('topic-name').value.trim();
+  const prof  = document.getElementById('topic-prof').value;
+  const hrs   = parseInt(document.getElementById('topic-hours').value) || null;
+  if (!name) { toast('Enter topic name', 'error'); return; }
+
+  try {
+    const res = await API.createTopic({ examGoalId: currentGoalId, topicName: name, proficiency: prof, estimatedHours: hrs });
+    if (res.success) {
+      topicsAdded.push(res.data);
+      document.getElementById('topic-name').value  = '';
+      document.getElementById('topic-hours').value = '';
+      renderTopicsAdded();
+      document.getElementById('gen-plan-btn').disabled = false;
+      toast(`Topic "${name}" added`, 'success');
+    }
+  } catch (e) { toast('Error adding topic', 'error'); }
+}
+
+function renderTopicsAdded() {
+  document.getElementById('topics-added').innerHTML = topicsAdded.map(t =>
+    `<div class="topic-row">
+      <span style="font-size:0.875rem;font-weight:500">${t.topicName}</span>
+      <span class="badge badge-${proficiencyColor(t.proficiency)}">${t.proficiency.toLowerCase()}</span>
+    </div>`
+  ).join('');
+}
+
+async function generatePlanAndClose() {
+  if (!currentGoalId || topicsAdded.length === 0) return;
+  const btn = document.getElementById('gen-plan-btn');
+  btn.innerHTML = '<div class="spinner"></div> Generating...';
+  btn.disabled  = true;
+
+  try {
+    const res = await API.generatePlan(student.id, currentGoalId);
+    if (res.success) {
+      toast('Study plan generated! 🎉', 'success');
+      closeModal('goal-modal');
+      loadGoals();
+    } else {
+      showModalAlert(res.message || 'Failed', 'error');
+      btn.innerHTML = 'Generate Plan →';
+      btn.disabled  = false;
+    }
+  } catch (e) {
+    showModalAlert('Error', 'error');
+    btn.innerHTML = 'Generate Plan →';
+    btn.disabled  = false;
+  }
+}
+
+async function generatePlan(goalId) {
+  toast('Generating plan...', 'info');
+  try {
+    const res = await API.generatePlan(student.id, goalId);
+    if (res.success) toast('Plan generated! ✓', 'success');
+    else toast(res.message || 'Failed', 'error');
+  } catch (e) { toast('Error', 'error'); }
+}
+
+async function openTopicsModal(goalId, goalName) {
+  currentGoalId = goalId;
+  document.getElementById('topics-modal-title').textContent = goalName + ' — Topics';
+  document.getElementById('topics-modal').classList.add('show');
+  await loadTopicsModal(goalId);
+}
+
+async function loadTopicsModal(goalId) {
+  const res    = await API.getTopics(goalId);
+  const topics = res.data || [];
+  const list   = document.getElementById('topics-modal-list');
+
+  if (topics.length === 0) {
+    list.innerHTML = '<p style="color:var(--text-2);font-size:0.875rem;text-align:center;padding:20px">No topics yet. Add one above.</p>';
+    return;
+  }
+
+  list.innerHTML = topics.map(t => `
+    <div class="topic-row">
+      <div>
+        <span style="font-weight:500;font-size:0.9rem">${t.topicName}</span>
+        ${t.estimatedHours ? `<span style="color:var(--text-2);font-size:0.78rem;margin-left:8px">${t.estimatedHours}h</span>` : ''}
+      </div>
+      <div style="display:flex;align-items:center;gap:8px">
+        <span class="badge badge-${proficiencyColor(t.proficiency)}">${t.proficiency.toLowerCase()}</span>
+        <button class="btn btn-sm btn-danger" onclick="deleteTopic('${t.id}')">✕</button>
+      </div>
+    </div>
+  `).join('');
+}
+
+async function addTopicToGoal() {
+  const name = document.getElementById('new-topic-name').value.trim();
+  const prof  = document.getElementById('new-topic-prof').value;
+  if (!name) return;
+
+  const res = await API.createTopic({ examGoalId: currentGoalId, topicName: name, proficiency: prof });
+  if (res.success) {
+    document.getElementById('new-topic-name').value = '';
+    toast(`"${name}" added`, 'success');
+    loadTopicsModal(currentGoalId);
+    loadGoals();
+  }
+}
+
+async function deleteTopic(id) {
+  const res = await API.deleteTopic(id);
+  if (res.success) { toast('Topic removed', 'success'); loadTopicsModal(currentGoalId); loadGoals(); }
+}
+
+async function deleteGoal(id) {
+  if (!confirm('Delete this exam goal and all its data?')) return;
+  const res = await API.deleteExamGoal(id);
+  if (res.success) { toast('Goal deleted', 'success'); loadGoals(); }
+  else toast('Failed to delete', 'error');
+}
+
+function closeModal(id) { document.getElementById(id).classList.remove('show'); }
+
+function showModalAlert(msg, type) {
+  const el = document.getElementById('modal-alert');
+  el.textContent = msg;
+  el.className = `alert alert-${type} show`;
+}
+
+function logout() { clearSession(); window.location.href = '../index.html'; }
+
+// Close modal on overlay click
+document.querySelectorAll('.modal-overlay').forEach(el => {
+  el.addEventListener('click', e => { if (e.target === el) el.classList.remove('show'); });
+});
+
+loadGoals();
+</script>
+</body>
+</html>

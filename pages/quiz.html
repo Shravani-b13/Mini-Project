@@ -1,0 +1,593 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Quizzes — Smart Study Planner</title>
+  <link rel="stylesheet" href="../css/main.css">
+  <style>
+    .main { padding: 80px 0 48px; }
+
+    /* Quiz selection */
+    .topic-selector {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 14px;
+      margin-bottom: 24px;
+    }
+
+    .quiz-list-item {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 14px 18px;
+      border-radius: var(--radius);
+      border: 1px solid var(--border);
+      background: var(--bg-glass);
+      cursor: pointer;
+      transition: var(--transition);
+      margin-bottom: 8px;
+    }
+
+    .quiz-list-item:hover {
+      border-color: var(--border-accent);
+      background: var(--bg-glass2);
+      transform: translateX(4px);
+    }
+
+    .quiz-list-item .quiz-num {
+      font-family: var(--font-mono);
+      font-size: 0.75rem;
+      color: var(--text-2);
+      min-width: 20px;
+    }
+
+    .quiz-list-item .quiz-title-text {
+      flex: 1;
+      font-weight: 500;
+      font-size: 0.9rem;
+      margin: 0 12px;
+    }
+
+    /* Quiz taking interface */
+    #quiz-take-view { display: none; }
+
+    .quiz-take-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 24px;
+    }
+
+    .quiz-take-title { font-family: var(--font-display); font-weight: 700; font-size: 1.1rem; }
+    .quiz-take-sub   { font-size: 0.8rem; color: var(--text-2); margin-top: 3px; }
+
+    .timer-display {
+      font-family: var(--font-mono);
+      font-size: 1.2rem;
+      font-weight: 400;
+      padding: 8px 16px;
+      border-radius: 20px;
+      background: var(--bg-glass);
+      border: 1px solid var(--border);
+      color: var(--text-0);
+      transition: var(--transition);
+      min-width: 80px;
+      text-align: center;
+    }
+
+    .timer-display.warning {
+      color: var(--danger);
+      border-color: rgba(239,68,68,0.3);
+      background: rgba(239,68,68,0.1);
+    }
+
+    /* Question card */
+    .question-card {
+      border-radius: var(--radius-xl);
+      border: 1px solid var(--border);
+      background: var(--bg-card);
+      padding: 32px;
+      margin-bottom: 20px;
+      animation: slideUp 0.3s ease;
+      backdrop-filter: blur(12px);
+    }
+
+    .question-type-tag {
+      font-size: 0.7rem;
+      font-weight: 600;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: var(--accent);
+      margin-bottom: 14px;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .question-text {
+      font-size: 1.05rem;
+      font-weight: 500;
+      line-height: 1.65;
+      color: var(--text-0);
+      margin-bottom: 24px;
+    }
+
+    /* Options */
+    .options-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+    }
+
+    .options-grid.single-col { grid-template-columns: 1fr; }
+
+    .option-btn {
+      padding: 14px 18px;
+      border-radius: var(--radius);
+      border: 1.5px solid var(--border);
+      background: var(--bg-glass);
+      color: var(--text-1);
+      font-family: var(--font-body);
+      font-size: 0.9rem;
+      cursor: pointer;
+      transition: var(--spring);
+      text-align: left;
+      line-height: 1.4;
+    }
+
+    .option-btn:hover:not(:disabled) {
+      border-color: var(--accent);
+      background: rgba(59,130,246,0.08);
+      color: var(--text-0);
+      transform: scale(1.01);
+    }
+
+    .option-btn.selected {
+      border-color: var(--accent);
+      background: rgba(59,130,246,0.12);
+      color: #60a5fa;
+    }
+
+    .option-btn.correct {
+      border-color: var(--success);
+      background: rgba(16,185,129,0.1);
+      color: #34d399;
+    }
+
+    .option-btn.wrong {
+      border-color: var(--danger);
+      background: rgba(239,68,68,0.08);
+      color: #f87171;
+    }
+
+    /* Short answer */
+    .short-answer-input {
+      width: 100%;
+      min-height: 100px;
+      padding: 14px 16px;
+      border-radius: var(--radius);
+      border: 1.5px solid var(--border);
+      background: var(--bg-glass);
+      color: var(--text-0);
+      font-family: var(--font-body);
+      font-size: 0.9rem;
+      line-height: 1.6;
+      resize: vertical;
+      outline: none;
+      transition: var(--transition);
+    }
+
+    .short-answer-input:focus {
+      border-color: var(--accent);
+      background: rgba(59,130,246,0.05);
+    }
+
+    /* Result screen */
+    #quiz-result-view { display: none; }
+
+    .score-ring {
+      width: 140px; height: 140px;
+      border-radius: 50%;
+      border: 6px solid var(--bg-3);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      margin: 0 auto 24px;
+      position: relative;
+    }
+
+    .score-ring-fill {
+      position: absolute;
+      inset: -6px;
+      border-radius: 50%;
+      border: 6px solid transparent;
+    }
+
+    .score-pct {
+      font-family: var(--font-display);
+      font-size: 2.2rem;
+      font-weight: 800;
+      letter-spacing: -0.04em;
+    }
+
+    .score-label { font-size: 0.75rem; color: var(--text-2); }
+
+    /* Progress dots */
+    .progress-dots {
+      display: flex;
+      gap: 4px;
+      flex-wrap: wrap;
+      margin-bottom: 24px;
+    }
+
+    .q-dot {
+      width: 8px; height: 8px;
+      border-radius: 50%;
+      background: var(--bg-3);
+      transition: var(--transition);
+    }
+
+    .q-dot.answered { background: var(--accent); }
+    .q-dot.current  { background: var(--text-0); transform: scale(1.3); }
+
+    @media(max-width:640px) {
+      .topic-selector { grid-template-columns: 1fr; }
+      .options-grid { grid-template-columns: 1fr; }
+    }
+  </style>
+</head>
+<body>
+<div class="grid-bg"></div>
+<div class="orb orb-1"></div>
+
+<nav class="navbar">
+  <div class="nav-logo">
+    <div class="nav-logo-icon">📚</div>
+    StudyPlanner
+  </div>
+  <ul class="nav-links">
+    <li><a href="dashboard.html">Dashboard</a></li>
+    <li><a href="goals.html">Goals</a></li>
+    <li><a href="plan.html">Study Plan</a></li>
+    <li><a href="quiz.html" class="active">Quizzes</a></li>
+    <li><a href="analytics.html">Analytics</a></li>
+  </ul>
+  <div class="nav-actions">
+    <button class="btn btn-ghost btn-sm" onclick="logout()">Logout</button>
+  </div>
+</nav>
+
+<div class="page-wrapper">
+  <div class="main container-sm">
+
+    <!-- Selection view -->
+    <div id="quiz-select-view">
+      <div class="page-header" style="padding-top:88px">
+        <div class="page-title-eyebrow">Practice</div>
+        <h1 class="page-title-main">Choose a quiz</h1>
+        <p class="page-title-sub">Select a topic and start practising. Each quiz has 10 questions.</p>
+      </div>
+
+      <div class="topic-selector">
+        <div class="form-group" style="margin:0">
+          <label class="form-label">Exam Goal</label>
+          <select id="goal-select" class="form-control" onchange="loadTopics()"></select>
+        </div>
+        <div class="form-group" style="margin:0">
+          <label class="form-label">Topic</label>
+          <select id="topic-select" class="form-control" onchange="loadQuizzes()">
+            <option value="">Select topic...</option>
+          </select>
+        </div>
+      </div>
+
+      <div id="quiz-list-area"></div>
+    </div>
+
+    <!-- Quiz taking view -->
+    <div id="quiz-take-view">
+      <div class="quiz-take-header">
+        <div>
+          <div class="quiz-take-title" id="qt-title"></div>
+          <div class="quiz-take-sub" id="qt-sub"></div>
+        </div>
+        <div class="timer-display" id="timer">00:00</div>
+      </div>
+
+      <!-- Progress bar -->
+      <div class="progress-track progress-glow" style="margin-bottom:14px">
+        <div class="progress-fill" id="q-progress" style="width:0%"></div>
+      </div>
+
+      <!-- Progress dots -->
+      <div class="progress-dots" id="q-dots"></div>
+
+      <!-- Question -->
+      <div class="question-card" id="question-area"></div>
+
+      <!-- Navigation -->
+      <div style="display:flex;justify-content:space-between;align-items:center">
+        <button class="btn btn-secondary" onclick="backToList()" style="font-size:0.8rem">
+          ← Exit
+        </button>
+        <button class="btn btn-primary" id="next-btn" onclick="nextQuestion()">
+          Next →
+        </button>
+      </div>
+    </div>
+
+    <!-- Result view -->
+    <div id="quiz-result-view">
+      <div class="card" style="text-align:center;padding:40px">
+        <div class="score-ring" id="score-ring">
+          <div class="score-pct" id="score-pct">0%</div>
+          <div class="score-label" id="score-fraction">0/0</div>
+        </div>
+
+        <h2 id="result-title" style="margin-bottom:8px;font-size:1.5rem"></h2>
+        <p id="result-meta" style="color:var(--text-2);font-size:0.875rem;margin-bottom:28px"></p>
+
+        <div style="display:flex;gap:10px;justify-content:center;flex-wrap:wrap">
+          <button class="btn btn-primary" onclick="backToList()">Try Another →</button>
+          <a href="analytics.html" class="btn btn-secondary">View Analytics</a>
+        </div>
+      </div>
+    </div>
+
+  </div>
+</div>
+
+<script src="../js/api.js"></script>
+<script>
+const student = requireLogin();
+let questions    = [];
+let currentQ     = 0;
+let responses    = [];
+let attemptId    = null;
+let qStart       = null;
+let timerInt     = null;
+let totalSecs    = 0;
+
+async function initQuiz() {
+  const res   = await API.getExamGoals(student.id);
+  const goals = (res.data || []).filter(g => g.status === 'ACTIVE');
+  const sel   = document.getElementById('goal-select');
+
+  if (goals.length === 0) {
+    sel.innerHTML = '<option>No active goals</option>';
+    return;
+  }
+
+  sel.innerHTML = goals.map(g => `<option value="${g.id}">${g.examName}</option>`).join('');
+  const saved = getExamGoal();
+  if (saved) sel.value = saved.id;
+
+  await loadTopics();
+}
+
+async function loadTopics() {
+  const goalId = document.getElementById('goal-select').value;
+  const res    = await API.getTopics(goalId);
+  const topics = res.data || [];
+  const sel    = document.getElementById('topic-select');
+  sel.innerHTML = '<option value="">Select topic...</option>' +
+    topics.map(t => `<option value="${t.id}">${t.topicName} (${t.proficiency})</option>`).join('');
+  document.getElementById('quiz-list-area').innerHTML = '';
+}
+
+async function loadQuizzes() {
+  const topicId = document.getElementById('topic-select').value;
+  if (!topicId) { document.getElementById('quiz-list-area').innerHTML = ''; return; }
+
+  document.getElementById('quiz-list-area').innerHTML = renderLoader('Loading quizzes...');
+
+  const res     = await API.getQuizzesByTopic(topicId);
+  const quizzes = res.data || [];
+  const area    = document.getElementById('quiz-list-area');
+
+  if (quizzes.length === 0) {
+    area.innerHTML = `
+      <div class="card" style="text-align:center;padding:32px">
+        <div style="font-size:2rem;margin-bottom:12px">🧠</div>
+        <h3 style="margin-bottom:8px">No quizzes yet</h3>
+        <p style="color:var(--text-2);font-size:0.875rem;margin-bottom:20px">Generate 5 quizzes for this topic using AI</p>
+        <button class="btn btn-primary" onclick="generateQuizzes('${topicId}')" id="gen-quiz-btn">
+          Generate 5 Quizzes
+        </button>
+      </div>`;
+    return;
+  }
+
+  area.innerHTML = `<div style="margin-bottom:8px;font-size:0.8rem;color:var(--text-2);font-weight:500;text-transform:uppercase;letter-spacing:0.06em">${quizzes.length} Quizzes Available</div>` +
+    quizzes.map(q => {
+      const diffColor = q.difficulty === 'EASY' ? 'badge-green' : q.difficulty === 'MEDIUM' ? 'badge-amber' : 'badge-red';
+      return `<div class="quiz-list-item" onclick="startQuiz('${q.id}')">
+        <span class="quiz-num">${q.quizNumber}</span>
+        <span class="quiz-title-text">${q.title}</span>
+        <span class="badge ${diffColor}">${q.difficulty}</span>
+        <span style="margin-left:10px;color:var(--text-2);font-size:0.8rem">→</span>
+      </div>`;
+    }).join('');
+}
+
+async function generateQuizzes(topicId) {
+  const btn = document.getElementById('gen-quiz-btn');
+  btn.innerHTML = '<div class="spinner"></div> Generating (may take ~30s)...';
+  btn.disabled  = true;
+
+  try {
+    const res = await API.generateQuizzes(topicId);
+    if (res.success) {
+      toast('5 quizzes generated! ✓', 'success');
+      loadQuizzes();
+    } else {
+      toast(res.message || 'Failed', 'error');
+      btn.innerHTML = 'Generate 5 Quizzes';
+      btn.disabled  = false;
+    }
+  } catch (e) {
+    toast('Error generating quizzes', 'error');
+    btn.innerHTML = 'Generate 5 Quizzes';
+    btn.disabled  = false;
+  }
+}
+
+async function startQuiz(quizId) {
+  // Start attempt
+  const attRes = await API.startAttempt(quizId, student.id);
+  if (!attRes.success) { toast('Could not start quiz', 'error'); return; }
+  attemptId = attRes.data.id;
+
+  // Load questions
+  const quizRes = await API.getQuiz(quizId);
+  questions = quizRes.data?.questions || [];
+
+  if (questions.length === 0) { toast('No questions in this quiz', 'error'); return; }
+
+  responses = [];
+  currentQ  = 0;
+  totalSecs = 0;
+
+  document.getElementById('qt-title').textContent = quizRes.data.title;
+  document.getElementById('qt-sub').textContent   = `${questions.length} questions · ${quizRes.data.difficulty}`;
+  document.getElementById('quiz-select-view').style.display = 'none';
+  document.getElementById('quiz-take-view').style.display   = 'block';
+  document.getElementById('quiz-result-view').style.display = 'none';
+
+  // Build dots
+  document.getElementById('q-dots').innerHTML = questions.map((_, i) =>
+    `<div class="q-dot ${i === 0 ? 'current' : ''}" id="dot-${i}"></div>`
+  ).join('');
+
+  startTimer();
+  renderQuestion();
+}
+
+function renderQuestion() {
+  const q       = questions[currentQ];
+  const total   = questions.length;
+  const pct     = (currentQ / total) * 100;
+
+  document.getElementById('q-progress').style.width = pct + '%';
+  document.getElementById('next-btn').textContent   = currentQ === total - 1 ? 'Submit Quiz ✓' : 'Next →';
+
+  // Update dots
+  document.querySelectorAll('.q-dot').forEach((d, i) => {
+    d.className = 'q-dot' +
+      (i < currentQ ? ' answered' : i === currentQ ? ' current' : '');
+  });
+
+  qStart = Date.now();
+
+  const typeLabel = q.questionType === 'MCQ' ? '⬡ Multiple Choice' :
+                    q.questionType === 'TRUE_FALSE' ? '◈ True / False' :
+                    '✎ Short Answer';
+
+  let optionsHtml = '';
+
+  if (q.questionType === 'MCQ' || q.questionType === 'TRUE_FALSE') {
+    const opts = q.options ? q.options.split(',').map(o => o.trim()) : ['True', 'False'];
+    const gridClass = opts.length <= 2 ? 'options-grid single-col' : 'options-grid';
+    optionsHtml = `<div class="${gridClass}">
+      ${opts.map((opt, i) => `
+        <button class="option-btn" id="opt-${i}" onclick="selectOption(${i}, this)"
+                data-value="${opt}">
+          ${opt}
+        </button>`
+      ).join('')}
+    </div>`;
+  } else {
+    optionsHtml = `<textarea class="short-answer-input" id="short-ans"
+      placeholder="Type your answer here..."></textarea>`;
+  }
+
+  document.getElementById('question-area').innerHTML = `
+    <div class="question-type-tag">${typeLabel}</div>
+    <div class="question-text">${q.questionText}</div>
+    ${optionsHtml}
+  `;
+}
+
+function selectOption(index, el) {
+  document.querySelectorAll('.option-btn').forEach(b => b.classList.remove('selected'));
+  el.classList.add('selected');
+}
+
+function nextQuestion() {
+  const q         = questions[currentQ];
+  const timeTaken = Math.round((Date.now() - qStart) / 1000);
+  let   answer    = '';
+
+  if (q.questionType === 'SHORT_ANSWER') {
+    answer = document.getElementById('short-ans').value.trim();
+  } else {
+    const sel = document.querySelector('.option-btn.selected');
+    answer    = sel ? (sel.dataset.value || sel.textContent.trim()) : '';
+  }
+
+  responses.push({ questionId: q.id, studentAnswer: answer, timeTakenSeconds: timeTaken });
+
+  if (currentQ < questions.length - 1) {
+    currentQ++;
+    renderQuestion();
+  } else {
+    submitQuiz();
+  }
+}
+
+async function submitQuiz() {
+  clearInterval(timerInt);
+  const res = await API.submitAttempt(attemptId, responses);
+
+  document.getElementById('quiz-take-view').style.display   = 'none';
+  document.getElementById('quiz-result-view').style.display = 'block';
+
+  if (res.success) {
+    const d   = res.data;
+    const acc = d.accuracyPercent?.toFixed(1) || 0;
+    const col = acc >= 70 ? 'var(--success)' : acc >= 50 ? 'var(--warning)' : 'var(--danger)';
+
+    document.getElementById('score-pct').textContent  = acc + '%';
+    document.getElementById('score-pct').style.color  = col;
+    document.getElementById('score-fraction').textContent = `${d.score}/${d.totalMarks}`;
+    document.getElementById('score-ring').style.borderColor = col;
+
+    document.getElementById('result-title').textContent =
+      acc >= 70 ? '🎉 Excellent!' : acc >= 50 ? '👍 Good effort!' : '📚 Keep practising!';
+
+    document.getElementById('result-meta').textContent =
+      `Accuracy: ${acc}%  ·  Time: ${formatTime(d.totalTimeTakenSeconds)}  ·  ${d.topicName}`;
+
+    toast(acc >= 70 ? 'Great score! 🎯' : 'Quiz submitted ✓', acc >= 70 ? 'success' : 'info');
+  }
+}
+
+function startTimer() {
+  totalSecs = 0;
+  clearInterval(timerInt);
+  timerInt = setInterval(() => {
+    totalSecs++;
+    const el = document.getElementById('timer');
+    const m  = Math.floor(totalSecs/60).toString().padStart(2,'0');
+    const s  = (totalSecs%60).toString().padStart(2,'0');
+    el.textContent = `${m}:${s}`;
+    el.className   = 'timer-display' + (totalSecs > 600 ? ' warning' : '');
+  }, 1000);
+}
+
+function backToList() {
+  clearInterval(timerInt);
+  document.getElementById('quiz-select-view').style.display = 'block';
+  document.getElementById('quiz-take-view').style.display   = 'none';
+  document.getElementById('quiz-result-view').style.display = 'none';
+  questions = []; responses = []; currentQ = 0; attemptId = null;
+}
+
+function logout() { clearSession(); window.location.href = '../index.html'; }
+
+initQuiz();
+</script>
+</body>
+</html>

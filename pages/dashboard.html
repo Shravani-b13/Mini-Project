@@ -1,0 +1,395 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Dashboard — Smart Study Planner</title>
+  <link rel="stylesheet" href="../css/main.css">
+  <style>
+    .main { padding: 80px 0 48px; }
+
+    .welcome-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 32px;
+      flex-wrap: wrap;
+      gap: 16px;
+    }
+
+    .welcome-name {
+      font-family: var(--font-display);
+      font-size: 1.8rem;
+      font-weight: 800;
+      letter-spacing: -0.03em;
+    }
+
+    .welcome-sub { color: var(--text-2); font-size: 0.9rem; margin-top: 4px; }
+
+    /* Today plan */
+    .plan-item {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      padding: 14px 16px;
+      border-radius: var(--radius);
+      border: 1px solid var(--border);
+      background: var(--bg-glass);
+      margin-bottom: 8px;
+      transition: var(--transition);
+    }
+
+    .plan-item:hover { border-color: var(--border-2); background: var(--bg-glass2); }
+    .plan-item.done  { opacity: 0.5; }
+
+    .plan-check {
+      width: 22px; height: 22px;
+      border-radius: 50%;
+      border: 2px solid var(--border-2);
+      cursor: pointer;
+      flex-shrink: 0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      transition: var(--spring);
+      font-size: 11px;
+    }
+
+    .plan-check:hover { border-color: var(--success); transform: scale(1.1); }
+    .plan-item.done .plan-check {
+      background: var(--success);
+      border-color: var(--success);
+      color: white;
+    }
+
+    .plan-topic { font-weight: 500; font-size: 0.9rem; }
+    .plan-meta  { font-size: 0.78rem; color: var(--text-2); margin-top: 2px; }
+
+    .session-type-badge {
+      font-size: 0.7rem;
+      padding: 2px 8px;
+      border-radius: 10px;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+    }
+
+    /* Exam goal cards */
+    .goal-card {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 16px 20px;
+      border-radius: var(--radius);
+      border: 1px solid var(--border);
+      background: var(--bg-glass);
+      margin-bottom: 10px;
+      cursor: pointer;
+      transition: var(--transition);
+    }
+
+    .goal-card:hover {
+      border-color: var(--border-accent);
+      background: var(--bg-glass2);
+      transform: translateX(4px);
+    }
+
+    .goal-name { font-weight: 600; font-size: 0.95rem; margin-bottom: 4px; }
+    .goal-meta { font-size: 0.78rem; color: var(--text-2); display:flex; gap:12px; }
+
+    .deadline-chip {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 4px 10px;
+      border-radius: 8px;
+      font-size: 0.75rem;
+      font-weight: 500;
+    }
+
+    .deadline-chip.soon   { background: rgba(239,68,68,0.1);  color: #f87171; }
+    .deadline-chip.medium { background: rgba(245,158,11,0.1); color: #fbbf24; }
+    .deadline-chip.safe   { background: rgba(16,185,129,0.1); color: #34d399; }
+
+    /* Quick actions */
+    .quick-actions {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 12px;
+      margin-bottom: 32px;
+    }
+
+    .quick-action {
+      padding: 18px;
+      border-radius: var(--radius);
+      border: 1px solid var(--border);
+      background: var(--bg-glass);
+      cursor: pointer;
+      transition: var(--transition);
+      text-align: center;
+      text-decoration: none;
+      display: block;
+    }
+
+    .quick-action:hover {
+      border-color: var(--border-accent);
+      background: var(--bg-glass2);
+      transform: translateY(-3px);
+      box-shadow: var(--shadow);
+    }
+
+    .quick-action-icon { font-size: 24px; margin-bottom: 10px; }
+    .quick-action-label { font-size: 0.8rem; font-weight: 500; color: var(--text-1); }
+
+    /* Two col layout */
+    .two-col { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; }
+
+    @media(max-width:768px) {
+      .two-col { grid-template-columns: 1fr; }
+      .quick-actions { grid-template-columns: repeat(2,1fr); }
+    }
+  </style>
+</head>
+<body>
+<div class="grid-bg"></div>
+<div class="orb orb-1"></div>
+<div class="orb orb-2"></div>
+
+<!-- Navbar -->
+<nav class="navbar" id="navbar">
+  <div class="nav-logo">
+    <div class="nav-logo-icon">📚</div>
+    StudyPlanner
+  </div>
+  <ul class="nav-links">
+    <li><a href="dashboard.html" class="active">Dashboard</a></li>
+    <li><a href="goals.html">Goals</a></li>
+    <li><a href="plan.html">Study Plan</a></li>
+    <li><a href="quiz.html">Quizzes</a></li>
+    <li><a href="analytics.html">Analytics</a></li>
+  </ul>
+  <div class="nav-actions">
+    <div id="nav-user" style="font-size:0.85rem;color:var(--text-2)"></div>
+    <button class="btn btn-ghost btn-sm" onclick="logout()">Logout</button>
+  </div>
+</nav>
+
+<div class="page-wrapper">
+  <div class="main container">
+
+    <!-- Welcome -->
+    <div class="welcome-bar fade-in">
+      <div>
+        <div class="welcome-name" id="welcome-name">Good morning 👋</div>
+        <div class="welcome-sub" id="welcome-sub"></div>
+      </div>
+      <div style="display:flex;gap:10px">
+        <a href="goals.html" class="btn btn-secondary btn-sm">+ New Exam Goal</a>
+        <a href="plan.html" class="btn btn-primary btn-sm">View Plan</a>
+      </div>
+    </div>
+
+    <!-- Stats -->
+    <div class="stat-grid stagger" id="stat-grid">
+      <div class="stat-card">
+        <div class="stat-icon" style="background:rgba(59,130,246,0.15)">🎯</div>
+        <div class="stat-value" id="stat-goals">—</div>
+        <div class="stat-label">Active Goals</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-icon" style="background:rgba(139,92,246,0.15)">📖</div>
+        <div class="stat-value" id="stat-topics">—</div>
+        <div class="stat-label">Topics</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-icon" style="background:rgba(16,185,129,0.15)">✅</div>
+        <div class="stat-value" id="stat-quizzes">—</div>
+        <div class="stat-label">Quizzes Done</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-icon" style="background:rgba(245,158,11,0.15)">📊</div>
+        <div class="stat-value" id="stat-accuracy">—</div>
+        <div class="stat-label">Avg Accuracy</div>
+      </div>
+    </div>
+
+    <!-- Quick actions -->
+    <div class="quick-actions" style="margin-top:24px">
+      <a href="plan.html" class="quick-action">
+        <div class="quick-action-icon">📅</div>
+        <div class="quick-action-label">View Study Plan</div>
+      </a>
+      <a href="quiz.html" class="quick-action">
+        <div class="quick-action-icon">🧠</div>
+        <div class="quick-action-label">Take a Quiz</div>
+      </a>
+      <a href="analytics.html" class="quick-action">
+        <div class="quick-action-icon">📈</div>
+        <div class="quick-action-label">Analytics</div>
+      </a>
+      <a href="goals.html" class="quick-action">
+        <div class="quick-action-icon">🎯</div>
+        <div class="quick-action-label">Manage Goals</div>
+      </a>
+    </div>
+
+    <!-- Two column -->
+    <div class="two-col">
+
+      <!-- Today's plan -->
+      <div class="card">
+        <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:18px">
+          <h3>Today's schedule</h3>
+          <a href="plan.html" class="btn btn-ghost btn-sm" style="font-size:0.78rem">View all →</a>
+        </div>
+        <div id="today-plan">
+          <div class="loader-overlay"><div class="spinner"></div></div>
+        </div>
+      </div>
+
+      <!-- Exam goals -->
+      <div class="card">
+        <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:18px">
+          <h3>Exam goals</h3>
+          <a href="goals.html" class="btn btn-ghost btn-sm" style="font-size:0.78rem">Manage →</a>
+        </div>
+        <div id="goals-list">
+          <div class="loader-overlay"><div class="spinner"></div></div>
+        </div>
+      </div>
+
+    </div>
+
+  </div>
+</div>
+
+<script src="../js/api.js"></script>
+<script>
+const student = requireLogin();
+if (!student) throw new Error('Not logged in');
+
+// Greet
+const hour = new Date().getHours();
+const greet = hour < 12 ? 'Good morning' : hour < 17 ? 'Good afternoon' : 'Good evening';
+document.getElementById('welcome-name').textContent = `${greet}, ${student.fullName.split(' ')[0]} 👋`;
+document.getElementById('welcome-sub').textContent  = new Date().toLocaleDateString('en-IN', { weekday:'long', day:'numeric', month:'long', year:'numeric' });
+document.getElementById('nav-user').textContent     = student.fullName;
+
+async function loadDashboard() {
+  try {
+    const [goalsRes, attRes] = await Promise.all([
+      API.getExamGoals(student.id),
+      API.getAttempts(student.id)
+    ]);
+
+    const goals    = goalsRes.data || [];
+    const attempts = attRes.data   || [];
+    const active   = goals.filter(g => g.status === 'ACTIVE');
+
+    // Stats
+    document.getElementById('stat-goals').textContent    = active.length;
+    document.getElementById('stat-quizzes').textContent  = attempts.length;
+
+    const avgAcc = attempts.length
+      ? (attempts.reduce((s,a) => s + (a.accuracyPercent||0), 0) / attempts.length).toFixed(1) + '%'
+      : '—';
+    document.getElementById('stat-accuracy').textContent = avgAcc;
+
+    // Topics count
+    let totalTopics = 0;
+    for (const g of active.slice(0,3)) {
+      const t = await API.getTopics(g.id);
+      totalTopics += (t.data||[]).length;
+    }
+    document.getElementById('stat-topics').textContent = totalTopics;
+
+    // Goals list
+    const goalDiv = document.getElementById('goals-list');
+    if (goals.length === 0) {
+      goalDiv.innerHTML = `<div class="empty-state" style="padding:32px">
+        <div class="empty-icon">🎯</div>
+        <div class="empty-title">No exam goals yet</div>
+        <p class="empty-sub">Add your first exam to get started</p>
+        <a href="goals.html" class="btn btn-primary btn-sm" style="margin-top:14px;display:inline-flex">+ Add Goal</a>
+      </div>`;
+    } else {
+      goalDiv.innerHTML = goals.slice(0,4).map(g => {
+        const days = daysUntil(g.examDeadline);
+        const chipCls = days <= 7 ? 'soon' : days <= 21 ? 'medium' : 'safe';
+        const chipIcon = days <= 7 ? '🔥' : days <= 21 ? '⏰' : '✅';
+        return `<div class="goal-card" onclick="window.location.href='goals.html'">
+          <div>
+            <div class="goal-name">${g.examName}</div>
+            <div class="goal-meta">
+              <span>${g.dailyStudyHours}h/day</span>
+              <span>${formatDate(g.examDeadline)}</span>
+            </div>
+          </div>
+          <div>
+            <span class="deadline-chip ${chipCls}">${chipIcon} ${days > 0 ? days + 'd left' : 'Past'}</span>
+          </div>
+        </div>`;
+      }).join('');
+    }
+
+    // Today's plan — use first active goal
+    const todayDiv = document.getElementById('today-plan');
+    if (active.length === 0) {
+      todayDiv.innerHTML = `<div class="empty-state" style="padding:32px">
+        <div class="empty-icon">📅</div>
+        <div class="empty-title">No active goal</div>
+        <p class="empty-sub">Create an exam goal to generate your plan</p>
+      </div>`;
+      return;
+    }
+
+    saveExamGoal(active[0]);
+    const planRes = await API.getTodayPlan(student.id, active[0].id);
+    const items   = planRes.data || [];
+
+    if (items.length === 0) {
+      todayDiv.innerHTML = `<div class="empty-state" style="padding:32px">
+        <div class="empty-icon">📋</div>
+        <div class="empty-title">No plan for today</div>
+        <p class="empty-sub">Generate your study plan first</p>
+        <a href="plan.html" class="btn btn-primary btn-sm" style="margin-top:14px;display:inline-flex">Generate Plan</a>
+      </div>`;
+      return;
+    }
+
+    todayDiv.innerHTML = items.map(item => {
+      const typeColor = item.sessionType === 'QUIZ' ? '#fbbf24' : item.sessionType === 'REVISION' ? '#34d399' : '#60a5fa';
+      return `<div class="plan-item ${item.completed ? 'done' : ''}" id="pi-${item.id}">
+        <div class="plan-check" onclick="markDone('${item.id}')">${item.completed ? '✓' : ''}</div>
+        <div style="flex:1">
+          <div class="plan-topic">${item.topicName}</div>
+          <div class="plan-meta">${item.allocatedMinutes} min · <span style="color:${typeColor}">${item.sessionType.toLowerCase()}</span></div>
+        </div>
+        ${item.sessionType === 'QUIZ' && !item.completed
+          ? `<a href="quiz.html" class="btn btn-sm" style="background:rgba(251,191,36,0.1);color:#fbbf24;border:1px solid rgba(251,191,36,0.2)">Quiz →</a>`
+          : ''}
+      </div>`;
+    }).join('');
+
+  } catch (e) {
+    console.error(e);
+    toast('Failed to load dashboard', 'error');
+  }
+}
+
+async function markDone(itemId) {
+  const res = await API.markComplete(itemId);
+  if (res.success) {
+    const el = document.getElementById('pi-' + itemId);
+    el.classList.add('done');
+    el.querySelector('.plan-check').textContent = '✓';
+    toast('Session marked complete ✓', 'success');
+  }
+}
+
+function logout() { clearSession(); window.location.href = '../index.html'; }
+
+loadDashboard();
+</script>
+</body>
+</html>

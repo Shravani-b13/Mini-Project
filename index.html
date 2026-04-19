@@ -1,84 +1,622 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Smart Study Planner</title>
-    <link rel="stylesheet" href="css/style.css">
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Smart Study Planner — Study Smarter, Not Harder</title>
+  <link rel="stylesheet" href="css/main.css">
+  <style>
+    /* ── Landing specific ── */
+    .hero {
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      padding: 80px 0 60px;
+      position: relative;
+    }
+
+    .hero-content {
+      position: relative;
+      z-index: 2;
+      max-width: 680px;
+    }
+
+    .hero-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 6px 14px;
+      border-radius: 20px;
+      background: rgba(59,130,246,0.1);
+      border: 1px solid rgba(59,130,246,0.2);
+      font-size: 0.8rem;
+      font-weight: 500;
+      color: #60a5fa;
+      margin-bottom: 28px;
+      animation: slideUp 0.5s ease 0.1s both;
+    }
+
+    .hero-badge .dot {
+      width: 6px; height: 6px;
+      background: var(--accent);
+      border-radius: 50%;
+      animation: pulse 2s ease infinite;
+    }
+
+    @keyframes pulse {
+      0%,100% { opacity:1; transform:scale(1); }
+      50% { opacity:0.5; transform:scale(0.8); }
+    }
+
+    .hero-title {
+      font-size: clamp(2.5rem, 6vw, 4.5rem);
+      font-weight: 800;
+      letter-spacing: -0.04em;
+      line-height: 1.05;
+      margin-bottom: 24px;
+      animation: slideUp 0.5s ease 0.2s both;
+    }
+
+    .hero-title .gradient-text {
+      background: linear-gradient(135deg, #60a5fa 0%, #a78bfa 50%, #22d3ee 100%);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-clip: text;
+    }
+
+    .hero-sub {
+      font-size: 1.1rem;
+      color: var(--text-2);
+      max-width: 520px;
+      line-height: 1.7;
+      margin-bottom: 40px;
+      animation: slideUp 0.5s ease 0.3s both;
+    }
+
+    .hero-actions {
+      display: flex;
+      gap: 14px;
+      flex-wrap: wrap;
+      animation: slideUp 0.5s ease 0.4s both;
+    }
+
+    .hero-visual {
+      position: absolute;
+      right: -60px;
+      top: 50%;
+      transform: translateY(-50%);
+      width: 480px;
+      height: 480px;
+      z-index: 1;
+      animation: fadeIn 1s ease 0.5s both;
+    }
+
+    .hero-card-float {
+      position: absolute;
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      padding: 18px 20px;
+      backdrop-filter: blur(12px);
+      box-shadow: var(--shadow-lg);
+      animation: float1 6s ease-in-out infinite;
+    }
+
+    .hero-card-float:nth-child(1) {
+      top: 40px; left: 20px;
+      width: 200px;
+      animation-delay: 0s;
+    }
+    .hero-card-float:nth-child(2) {
+      top: 160px; right: 0;
+      width: 180px;
+      animation-delay: 1.5s;
+    }
+    .hero-card-float:nth-child(3) {
+      bottom: 80px; left: 60px;
+      width: 220px;
+      animation-delay: 3s;
+    }
+
+    .float-card-label {
+      font-size: 0.7rem;
+      color: var(--text-2);
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      margin-bottom: 8px;
+    }
+    .float-card-value {
+      font-family: var(--font-display);
+      font-size: 1.5rem;
+      font-weight: 800;
+      letter-spacing: -0.03em;
+    }
+    .float-card-sub {
+      font-size: 0.75rem;
+      color: var(--text-2);
+      margin-top: 4px;
+    }
+
+    /* ── Features ── */
+    .features {
+      padding: 100px 0;
+    }
+
+    .features-header {
+      text-align: center;
+      max-width: 580px;
+      margin: 0 auto 60px;
+    }
+
+    .features-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 20px;
+    }
+
+    .feature-card {
+      padding: 28px;
+      border-radius: var(--radius-lg);
+      border: 1px solid var(--border);
+      background: var(--bg-glass);
+      transition: var(--transition);
+      cursor: default;
+    }
+
+    .feature-card:hover {
+      border-color: var(--border-accent);
+      background: var(--bg-glass2);
+      transform: translateY(-4px);
+      box-shadow: var(--shadow-accent);
+    }
+
+    .feature-icon {
+      width: 48px; height: 48px;
+      border-radius: 12px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 22px;
+      margin-bottom: 18px;
+    }
+
+    .feature-title {
+      font-size: 1rem;
+      font-weight: 700;
+      margin-bottom: 10px;
+      font-family: var(--font-display);
+    }
+
+    .feature-desc {
+      font-size: 0.875rem;
+      color: var(--text-2);
+      line-height: 1.65;
+    }
+
+    /* ── Auth section ── */
+    .auth-section {
+      padding: 80px 0;
+    }
+
+    .auth-wrapper {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 60px;
+      align-items: center;
+    }
+
+    .auth-info h2 {
+      font-size: 2rem;
+      letter-spacing: -0.03em;
+      margin-bottom: 16px;
+    }
+
+    .auth-info p {
+      font-size: 0.95rem;
+      color: var(--text-2);
+      line-height: 1.7;
+    }
+
+    .auth-card {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-xl);
+      padding: 36px;
+      backdrop-filter: blur(20px);
+    }
+
+    .auth-tabs {
+      display: flex;
+      gap: 4px;
+      background: var(--bg-0);
+      border-radius: var(--radius-sm);
+      padding: 4px;
+      margin-bottom: 28px;
+      border: 1px solid var(--border);
+    }
+
+    .auth-tab {
+      flex: 1;
+      padding: 9px;
+      text-align: center;
+      border-radius: 6px;
+      font-size: 0.875rem;
+      font-weight: 500;
+      color: var(--text-2);
+      cursor: pointer;
+      transition: var(--transition);
+      border: none;
+      background: transparent;
+      font-family: var(--font-body);
+    }
+
+    .auth-tab.active {
+      background: var(--bg-2);
+      color: var(--text-0);
+      box-shadow: var(--shadow-sm);
+    }
+
+    @media (max-width: 900px) {
+      .hero-visual { display: none; }
+      .features-grid { grid-template-columns: 1fr; }
+      .auth-wrapper { grid-template-columns: 1fr; }
+    }
+  </style>
 </head>
 <body>
-<div class="auth-wrapper">
-    <div class="auth-card">
-        <h2>Smart Study Planner</h2>
+<div class="grid-bg"></div>
+<div class="orb orb-1"></div>
+<div class="orb orb-2"></div>
 
-        <div class="auth-tabs">
-            <div class="auth-tab active" onclick="switchTab('login')">Login</div>
-            <div class="auth-tab" onclick="switchTab('signup')">Sign Up</div>
-        </div>
+<!-- Navbar -->
+<nav class="navbar" id="navbar">
+  <div class="nav-logo">
+    <div class="nav-logo-icon">📚</div>
+    StudyPlanner
+  </div>
+  <ul class="nav-links">
+    <li><a href="#features">Features</a></li>
+    <li><a href="#auth">Get Started</a></li>
+  </ul>
+  <div class="nav-actions">
+    <button class="btn btn-ghost btn-sm" onclick="scrollToAuth()">Login</button>
+    <button class="btn btn-primary btn-sm" onclick="scrollToAuth()">Start Free</button>
+  </div>
+</nav>
 
-        <div id="alert" class="alert"></div>
+<div class="page-wrapper">
 
-        <!-- Login Form -->
-        <div id="login-form">
-            <div class="form-group">
-                <label>Email</label>
-                <input type="email" id="login-email" placeholder="your@email.com">
-            </div>
-            <div class="form-group">
-                <label>Password</label>
-                <input type="password" id="login-password" placeholder="••••••">
-            </div>
-            <button class="btn btn-primary btn-full" onclick="login()">Login</button>
-        </div>
+  <!-- Hero -->
+  <section class="hero container">
+    <div class="hero-content">
+      <div class="hero-badge">
+        <div class="dot"></div>
+        AI-Powered Study Planning
+      </div>
 
-        <!-- Signup Form -->
-        <div id="signup-form" style="display:none">
-            <div class="form-group">
-                <label>Full Name</label>
-                <input type="text" id="signup-name" placeholder="Sharvani Birajdar">
-            </div>
-            <div class="form-group">
-                <label>Email</label>
-                <input type="email" id="signup-email" placeholder="your@email.com">
-            </div>
-            <div class="form-group">
-                <label>Password</label>
-                <input type="password" id="signup-password" placeholder="Min 6 characters">
-            </div>
-            <div class="form-group">
-                <label>Phone (optional)</label>
-                <input type="text" id="signup-phone" placeholder="9999999999">
-            </div>
-            <div class="form-group">
-                <label>Course / Branch</label>
-                <input type="text" id="signup-course" placeholder="CS Engineering Year 3">
-            </div>
-            <div class="form-group">
-                <label>Preferred Study Slot</label>
-                <select id="signup-slot">
-                    <option value="MORNING">Morning</option>
-                    <option value="AFTERNOON">Afternoon</option>
-                    <option value="NIGHT">Night</option>
-                </select>
-            </div>
-            <div class="form-group">
-                <label>Learning Style</label>
-                <select id="signup-style">
-                    <option value="PRACTICE">Practice Questions</option>
-                    <option value="READING">Reading</option>
-                    <option value="REVISION">Revision Heavy</option>
-                    <option value="MIXED">Mixed</option>
-                </select>
-            </div>
-            <div class="form-group">
-                <label>Daily Study Hours</label>
-                <input type="number" id="signup-hours" min="1" max="12" placeholder="4">
-            </div>
-            <button class="btn btn-primary btn-full" onclick="signup()">Create Account</button>
-        </div>
+      <h1 class="hero-title">
+        Study smarter<br>
+        with <span class="gradient-text">adaptive AI</span>
+      </h1>
+
+      <p class="hero-sub">
+        Personalised study plans that adapt to your performance.
+        Practice quizzes, track weak topics, and let ML rebuild
+        your schedule for maximum exam readiness.
+      </p>
+
+      <div class="hero-actions">
+        <button class="btn btn-primary btn-lg" onclick="scrollToAuth()">
+          Get started free →
+        </button>
+        <button class="btn btn-secondary btn-lg" onclick="scrollToFeatures()">
+          See how it works
+        </button>
+      </div>
     </div>
+
+    <!-- Floating cards visual -->
+    <div class="hero-visual">
+      <div class="hero-card-float">
+        <div class="float-card-label">Accuracy today</div>
+        <div class="float-card-value" style="color:#34d399">84%</div>
+        <div class="float-card-sub">↑ 12% from last week</div>
+      </div>
+      <div class="hero-card-float">
+        <div class="float-card-label">Weak topic</div>
+        <div class="float-card-value" style="font-size:1rem">CPU Scheduling</div>
+        <div class="float-card-sub">Priority boosted by AI</div>
+      </div>
+      <div class="hero-card-float">
+        <div class="float-card-label">Days to exam</div>
+        <div class="float-card-value" style="color:#60a5fa">18</div>
+        <div class="float-card-sub">On track 🎯</div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Features -->
+  <section class="features" id="features">
+    <div class="container">
+      <div class="features-header">
+        <div class="page-title-eyebrow">Why StudyPlanner</div>
+        <h2 style="font-size:2rem;letter-spacing:-0.03em;margin-bottom:14px">
+          Everything you need to ace your exams
+        </h2>
+        <p style="color:var(--text-2);font-size:0.95rem;line-height:1.7">
+          From AI-generated quizzes to adaptive study schedules —
+          your intelligent study companion.
+        </p>
+      </div>
+
+      <div class="features-grid stagger">
+        <div class="feature-card">
+          <div class="feature-icon" style="background:rgba(59,130,246,0.15)">🧠</div>
+          <div class="feature-title">AI-Generated Quizzes</div>
+          <p class="feature-desc">
+            Topic-specific quizzes with MCQ, True/False, and short answer questions
+            generated by advanced AI — 5 quizzes per topic, easy to hard.
+          </p>
+        </div>
+        <div class="feature-card">
+          <div class="feature-icon" style="background:rgba(139,92,246,0.15)">📅</div>
+          <div class="feature-title">Smart Study Plans</div>
+          <p class="feature-desc">
+            Personalised day-by-day schedules built around your exam deadline,
+            daily availability, and topic proficiency levels.
+          </p>
+        </div>
+        <div class="feature-card">
+          <div class="feature-icon" style="background:rgba(16,185,129,0.15)">📊</div>
+          <div class="feature-title">Performance Analytics</div>
+          <p class="feature-desc">
+            Track your scores, accuracy, and time-per-question across every quiz.
+            See exactly which topics need more attention.
+          </p>
+        </div>
+        <div class="feature-card">
+          <div class="feature-icon" style="background:rgba(6,182,212,0.15)">🔄</div>
+          <div class="feature-title">Adaptive Replanning</div>
+          <p class="feature-desc">
+            After collecting enough data, the ML module analyses your weak areas
+            and regenerates your study plan with optimised priorities.
+          </p>
+        </div>
+        <div class="feature-card">
+          <div class="feature-icon" style="background:rgba(245,158,11,0.15)">⏱️</div>
+          <div class="feature-title">Time Tracking</div>
+          <p class="feature-desc">
+            Log your actual study sessions per topic. The system compares planned
+            vs actual time to identify consistency gaps.
+          </p>
+        </div>
+        <div class="feature-card">
+          <div class="feature-icon" style="background:rgba(239,68,68,0.15)">🎯</div>
+          <div class="feature-title">Goal Management</div>
+          <p class="feature-desc">
+            Set multiple exam goals with deadlines. Completed exams are
+            automatically archived. Stay focused on what matters.
+          </p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Auth -->
+  <section class="auth-section" id="auth">
+    <div class="container">
+      <div class="auth-wrapper">
+        <div class="auth-info">
+          <div class="page-title-eyebrow">Free forever</div>
+          <h2>Start your smarter study journey today</h2>
+          <p style="margin-top:16px">
+            Join students who are using AI to study more efficiently,
+            track their performance, and walk into exams with confidence.
+          </p>
+          <div style="margin-top:32px;display:flex;flex-direction:column;gap:14px">
+            <div style="display:flex;align-items:center;gap:12px;color:var(--text-1);font-size:0.9rem">
+              <span style="color:var(--success);font-size:16px">✓</span> Personalised AI study plan
+            </div>
+            <div style="display:flex;align-items:center;gap:12px;color:var(--text-1);font-size:0.9rem">
+              <span style="color:var(--success);font-size:16px">✓</span> 50+ questions per topic
+            </div>
+            <div style="display:flex;align-items:center;gap:12px;color:var(--text-1);font-size:0.9rem">
+              <span style="color:var(--success);font-size:16px">✓</span> Performance analytics & weak topic detection
+            </div>
+            <div style="display:flex;align-items:center;gap:12px;color:var(--text-1);font-size:0.9rem">
+              <span style="color:var(--success);font-size:16px">✓</span> ML-driven adaptive replanning
+            </div>
+          </div>
+        </div>
+
+        <div class="auth-card">
+          <div id="alert" class="alert"></div>
+
+          <div class="auth-tabs">
+            <button class="auth-tab active" onclick="switchTab('login')">Login</button>
+            <button class="auth-tab" onclick="switchTab('signup')">Sign Up</button>
+          </div>
+
+          <!-- Login -->
+          <div id="login-form">
+            <div class="form-group">
+              <label class="form-label">Email</label>
+              <input type="email" id="login-email" class="form-control" placeholder="you@email.com">
+            </div>
+            <div class="form-group">
+              <label class="form-label">Password</label>
+              <input type="password" id="login-password" class="form-control" placeholder="••••••••">
+            </div>
+            <button class="btn btn-primary btn-full" style="margin-top:8px" onclick="login()" id="login-btn">
+              Login to your account →
+            </button>
+          </div>
+
+          <!-- Signup -->
+          <div id="signup-form" style="display:none">
+            <div style="display:grid;grid-template-columns:1fr 1fr;gap:12px">
+              <div class="form-group" style="margin:0">
+                <label class="form-label">Full Name</label>
+                <input type="text" id="signup-name" class="form-control" placeholder="Your name">
+              </div>
+              <div class="form-group" style="margin:0">
+                <label class="form-label">Phone</label>
+                <input type="text" id="signup-phone" class="form-control" placeholder="Optional">
+              </div>
+            </div>
+            <div class="form-group" style="margin-top:12px">
+              <label class="form-label">Email</label>
+              <input type="email" id="signup-email" class="form-control" placeholder="you@email.com">
+            </div>
+            <div class="form-group">
+              <label class="form-label">Password</label>
+              <input type="password" id="signup-password" class="form-control" placeholder="Min 6 characters">
+            </div>
+            <div style="display:grid;grid-template-columns:1fr 1fr;gap:12px">
+              <div class="form-group" style="margin:0">
+                <label class="form-label">Course / Branch</label>
+                <input type="text" id="signup-course" class="form-control" placeholder="CS Year 3">
+              </div>
+              <div class="form-group" style="margin:0">
+                <label class="form-label">Daily study hours</label>
+                <input type="number" id="signup-hours" class="form-control" placeholder="4" min="1" max="12">
+              </div>
+            </div>
+            <div style="display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:12px">
+              <div class="form-group" style="margin:0">
+                <label class="form-label">Preferred slot</label>
+                <select id="signup-slot" class="form-control">
+                  <option value="MORNING">Morning</option>
+                  <option value="AFTERNOON">Afternoon</option>
+                  <option value="NIGHT">Night</option>
+                </select>
+              </div>
+              <div class="form-group" style="margin:0">
+                <label class="form-label">Learning style</label>
+                <select id="signup-style" class="form-control">
+                  <option value="PRACTICE">Practice</option>
+                  <option value="READING">Reading</option>
+                  <option value="REVISION">Revision</option>
+                  <option value="MIXED">Mixed</option>
+                </select>
+              </div>
+            </div>
+            <button class="btn btn-primary btn-full" style="margin-top:16px" onclick="signup()" id="signup-btn">
+              Create account →
+            </button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
 </div>
+
 <script src="js/api.js"></script>
-<script src="js/auth.js"></script>
+<script>
+  // Redirect if already logged in
+  if (getSession()) window.location.href = 'pages/dashboard.html';
+
+  // Navbar scroll effect
+  window.addEventListener('scroll', () => {
+    document.getElementById('navbar').classList.toggle('scrolled', scrollY > 20);
+  });
+
+  function scrollToAuth() {
+    document.getElementById('auth').scrollIntoView({ behavior: 'smooth' });
+  }
+
+  function scrollToFeatures() {
+    document.getElementById('features').scrollIntoView({ behavior: 'smooth' });
+  }
+
+  function switchTab(tab) {
+    document.querySelectorAll('.auth-tab').forEach((t, i) => {
+      t.classList.toggle('active', (i === 0) === (tab === 'login'));
+    });
+    document.getElementById('login-form').style.display  = tab === 'login'  ? 'block' : 'none';
+    document.getElementById('signup-form').style.display = tab === 'signup' ? 'block' : 'none';
+    document.getElementById('alert').className = 'alert';
+  }
+
+  async function login() {
+    const email    = document.getElementById('login-email').value.trim();
+    const password = document.getElementById('login-password').value.trim();
+    if (!email || !password) { showAlert('Enter email and password', 'error'); return; }
+
+    const btn = document.getElementById('login-btn');
+    btn.innerHTML = '<div class="spinner"></div> Logging in...';
+    btn.disabled  = true;
+
+    try {
+      const res = await API.login(email, password);
+      if (res.success) {
+        saveSession(res.data);
+        toast('Welcome back! 👋', 'success');
+        setTimeout(() => window.location.href = 'pages/dashboard.html', 500);
+      } else {
+        showAlert(res.message || 'Login failed', 'error');
+        btn.innerHTML = 'Login to your account →';
+        btn.disabled  = false;
+      }
+    } catch (e) {
+      showAlert('Cannot connect to server. Is Spring Boot running?', 'error');
+      btn.innerHTML = 'Login to your account →';
+      btn.disabled  = false;
+    }
+  }
+
+  async function signup() {
+    const name     = document.getElementById('signup-name').value.trim();
+    const email    = document.getElementById('signup-email').value.trim();
+    const password = document.getElementById('signup-password').value.trim();
+    if (!name || !email || !password) { showAlert('Name, email and password required', 'error'); return; }
+
+    const btn = document.getElementById('signup-btn');
+    btn.innerHTML = '<div class="spinner"></div> Creating account...';
+    btn.disabled  = true;
+
+    try {
+      const res = await API.register({
+        fullName:       name,
+        email,
+        password,
+        phone:          document.getElementById('signup-phone').value.trim(),
+        courseOrBranch: document.getElementById('signup-course').value.trim(),
+        preferredSlot:  document.getElementById('signup-slot').value,
+        learningStyle:  document.getElementById('signup-style').value,
+        dailyStudyHours: parseInt(document.getElementById('signup-hours').value) || 4
+      });
+      if (res.success) {
+        saveSession(res.data);
+        toast('Account created! Let\'s get started 🚀', 'success');
+        setTimeout(() => window.location.href = 'pages/dashboard.html', 500);
+      } else {
+        showAlert(res.message || 'Signup failed', 'error');
+        btn.innerHTML = 'Create account →';
+        btn.disabled  = false;
+      }
+    } catch (e) {
+      showAlert('Cannot connect to server', 'error');
+      btn.innerHTML = 'Create account →';
+      btn.disabled  = false;
+    }
+  }
+
+  function showAlert(msg, type) {
+    const el = document.getElementById('alert');
+    el.textContent = msg;
+    el.className = `alert alert-${type} show`;
+  }
+
+  // Enter key support
+  document.addEventListener('keydown', (e) => {
+    if (e.key === 'Enter') {
+      const active = document.querySelector('.auth-tab.active');
+      if (active?.textContent.trim() === 'Login') login();
+      else signup();
+    }
+  });
+</script>
 </body>
 </html>

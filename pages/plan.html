@@ -1,0 +1,555 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Study Plan — Smart Study Planner</title>
+  <link rel="stylesheet" href="../css/main.css">
+  <style>
+    .main { padding: 80px 0 48px; }
+
+    /* Calendar */
+    .cal-nav {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 16px;
+    }
+
+    .cal-month {
+      font-family: var(--font-display);
+      font-size: 1.1rem;
+      font-weight: 700;
+    }
+
+    .cal-grid {
+      display: grid;
+      grid-template-columns: repeat(7, 1fr);
+      gap: 4px;
+    }
+
+    .cal-header {
+      text-align: center;
+      font-size: 0.7rem;
+      font-weight: 600;
+      color: var(--text-3);
+      padding: 6px 0;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+    }
+
+    .cal-day {
+      min-height: 72px;
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      padding: 6px;
+      cursor: pointer;
+      transition: var(--transition);
+      background: var(--bg-glass);
+      position: relative;
+    }
+
+    .cal-day:hover { border-color: var(--border-accent); background: var(--bg-glass2); }
+    .cal-day.today { border-color: var(--accent); background: rgba(59,130,246,0.08); }
+    .cal-day.empty { background: transparent; border-color: transparent; cursor: default; }
+    .cal-day.all-done { border-color: rgba(16,185,129,0.3); background: rgba(16,185,129,0.04); }
+    .cal-day.selected { border-color: var(--accent); box-shadow: 0 0 0 2px rgba(59,130,246,0.2); }
+
+    .cal-date {
+      font-size: 0.75rem;
+      font-weight: 600;
+      color: var(--text-2);
+      margin-bottom: 4px;
+    }
+
+    .cal-day.today .cal-date { color: var(--accent); }
+
+    .cal-dots { display: flex; flex-wrap: wrap; gap: 2px; }
+
+    .cal-dot {
+      width: 6px; height: 6px;
+      border-radius: 50%;
+    }
+
+    .cal-done-text {
+      font-size: 0.6rem;
+      color: var(--text-3);
+      margin-top: 2px;
+    }
+
+    /* Day detail */
+    .day-detail-card {
+      margin-top: 16px;
+      border-radius: var(--radius-lg);
+      border: 1px solid var(--border-accent);
+      background: var(--bg-card);
+      padding: 20px;
+      animation: slideUp 0.25s ease;
+    }
+
+    .day-detail-title {
+      font-family: var(--font-display);
+      font-weight: 700;
+      margin-bottom: 14px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    /* Plan item */
+    .plan-row {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      padding: 12px 14px;
+      border-radius: var(--radius);
+      border: 1px solid var(--border);
+      background: var(--bg-glass);
+      margin-bottom: 8px;
+      transition: var(--transition);
+    }
+
+    .plan-row:hover { border-color: var(--border-2); }
+    .plan-row.done  { opacity: 0.45; }
+
+    .check-box {
+      width: 20px; height: 20px;
+      border-radius: 6px;
+      border: 1.5px solid var(--border-2);
+      cursor: pointer;
+      flex-shrink: 0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 11px;
+      transition: var(--spring);
+    }
+
+    .check-box:hover { border-color: var(--success); transform: scale(1.1); }
+    .plan-row.done .check-box { background: var(--success); border-color: var(--success); color: white; }
+
+    .plan-type-dot {
+      width: 8px; height: 8px;
+      border-radius: 50%;
+      flex-shrink: 0;
+    }
+
+    /* Log session modal */
+    .modal-overlay {
+      display: none;
+      position: fixed;
+      inset: 0;
+      background: rgba(0,0,0,0.7);
+      backdrop-filter: blur(8px);
+      z-index: 500;
+      align-items: center;
+      justify-content: center;
+      padding: 24px;
+    }
+    .modal-overlay.show { display: flex; }
+    .modal {
+      background: var(--bg-2);
+      border: 1px solid var(--border-2);
+      border-radius: var(--radius-xl);
+      padding: 32px;
+      width: 100%;
+      max-width: 480px;
+      animation: slideUp 0.3s var(--spring);
+    }
+    .modal-title {
+      font-family: var(--font-display);
+      font-size: 1.2rem;
+      font-weight: 700;
+      margin-bottom: 22px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+    .modal-close {
+      width: 32px; height: 32px;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      background: transparent;
+      color: var(--text-2);
+      cursor: pointer;
+      font-size: 14px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+  </style>
+</head>
+<body>
+<div class="grid-bg"></div>
+<div class="orb orb-2"></div>
+
+<nav class="navbar">
+  <div class="nav-logo">
+    <div class="nav-logo-icon">📚</div>
+    StudyPlanner
+  </div>
+  <ul class="nav-links">
+    <li><a href="dashboard.html">Dashboard</a></li>
+    <li><a href="goals.html">Goals</a></li>
+    <li><a href="plan.html" class="active">Study Plan</a></li>
+    <li><a href="quiz.html">Quizzes</a></li>
+    <li><a href="analytics.html">Analytics</a></li>
+  </ul>
+  <div class="nav-actions">
+    <button class="btn btn-ghost btn-sm" onclick="logout()">Logout</button>
+  </div>
+</nav>
+
+<div class="page-wrapper">
+  <div class="main container">
+
+    <div class="page-header" style="padding-top:88px">
+      <div style="display:flex;align-items:flex-end;justify-content:space-between;flex-wrap:wrap;gap:16px">
+        <div>
+          <div class="page-title-eyebrow">Study Plan</div>
+          <h1 class="page-title-main">Your schedule</h1>
+        </div>
+        <div style="display:flex;gap:8px;flex-wrap:wrap">
+          <button class="btn btn-secondary btn-sm" onclick="openLogModal()">+ Log Session</button>
+          <button class="btn btn-secondary btn-sm" onclick="generatePlan()">Generate Plan</button>
+          <button class="btn btn-primary btn-sm" onclick="triggerML()" id="ml-btn">🤖 ML Replan</button>
+        </div>
+      </div>
+
+      <div style="margin-top:16px;display:flex;gap:12px;align-items:center;flex-wrap:wrap">
+        <select id="goal-select" class="form-control" style="width:auto" onchange="onGoalChange()">
+          <option value="">Loading...</option>
+        </select>
+        <div class="tabs" style="width:auto">
+          <button class="tab-btn active" onclick="switchTab('calendar')">Calendar</button>
+          <button class="tab-btn" onclick="switchTab('today')">Today</button>
+          <button class="tab-btn" onclick="switchTab('list')">Full List</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Legend -->
+    <div style="display:flex;gap:16px;margin-bottom:20px;flex-wrap:wrap">
+      <div style="display:flex;align-items:center;gap:6px;font-size:0.78rem;color:var(--text-2)">
+        <div style="width:8px;height:8px;border-radius:50%;background:#60a5fa"></div> Study
+      </div>
+      <div style="display:flex;align-items:center;gap:6px;font-size:0.78rem;color:var(--text-2)">
+        <div style="width:8px;height:8px;border-radius:50%;background:#fbbf24"></div> Quiz
+      </div>
+      <div style="display:flex;align-items:center;gap:6px;font-size:0.78rem;color:var(--text-2)">
+        <div style="width:8px;height:8px;border-radius:50%;background:#34d399"></div> Revision
+      </div>
+      <div style="display:flex;align-items:center;gap:6px;font-size:0.78rem;color:var(--text-2)">
+        <div style="width:8px;height:8px;border-radius:50%;background:var(--bg-3)"></div> Done
+      </div>
+    </div>
+
+    <!-- Calendar view -->
+    <div id="view-calendar">
+      <div class="card">
+        <div class="cal-nav">
+          <button class="btn btn-secondary btn-sm btn-icon" onclick="changeMonth(-1)">←</button>
+          <div class="cal-month" id="cal-label"></div>
+          <button class="btn btn-secondary btn-sm btn-icon" onclick="changeMonth(1)">→</button>
+        </div>
+        <div class="cal-grid" id="cal-grid"></div>
+        <div id="day-detail"></div>
+      </div>
+    </div>
+
+    <!-- Today view -->
+    <div id="view-today" style="display:none">
+      <div class="card">
+        <h3 style="margin-bottom:16px" id="today-heading">Today</h3>
+        <div id="today-items"></div>
+      </div>
+    </div>
+
+    <!-- Full list view -->
+    <div id="view-list" style="display:none">
+      <div class="card">
+        <h3 style="margin-bottom:16px">Upcoming plan</h3>
+        <div id="list-items"></div>
+      </div>
+    </div>
+
+  </div>
+</div>
+
+<!-- Log session modal -->
+<div class="modal-overlay" id="log-modal">
+  <div class="modal">
+    <div class="modal-title">
+      Log Study Session
+      <button class="modal-close" onclick="closeModal()">✕</button>
+    </div>
+    <div class="form-group">
+      <label class="form-label">Topic</label>
+      <select id="log-topic" class="form-control"></select>
+    </div>
+    <div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:12px">
+      <div class="form-group" style="margin:0">
+        <label class="form-label">Date</label>
+        <input type="date" id="log-date" class="form-control">
+      </div>
+      <div class="form-group" style="margin:0">
+        <label class="form-label">Start</label>
+        <input type="time" id="log-start" class="form-control">
+      </div>
+      <div class="form-group" style="margin:0">
+        <label class="form-label">End</label>
+        <input type="time" id="log-end" class="form-control">
+      </div>
+    </div>
+    <div class="form-group" style="margin-top:12px">
+      <label class="form-label">Notes (optional)</label>
+      <input type="text" id="log-notes" class="form-control" placeholder="What did you cover?">
+    </div>
+    <button class="btn btn-primary btn-full" style="margin-top:4px" onclick="submitLog()">Save Session</button>
+  </div>
+</div>
+
+<script src="../js/api.js"></script>
+<script>
+const student    = requireLogin();
+let allItems     = [];
+let selectedGoal = null;
+let curMonth     = new Date().getMonth();
+let curYear      = new Date().getFullYear();
+let selectedDate = null;
+const MONTHS     = ['January','February','March','April','May','June','July','August','September','October','November','December'];
+const DAYS       = ['Sun','Mon','Tue','Wed','Thu','Fri','Sat'];
+
+document.getElementById('today-heading').textContent =
+  'Today — ' + new Date().toLocaleDateString('en-IN',{weekday:'long',day:'numeric',month:'long'});
+
+async function init() {
+  const res   = await API.getExamGoals(student.id);
+  const goals = (res.data || []).filter(g => g.status === 'ACTIVE');
+  const sel   = document.getElementById('goal-select');
+
+  if (!goals.length) { sel.innerHTML = '<option>No active goals</option>'; return; }
+
+  sel.innerHTML = goals.map(g => `<option value="${g.id}">${g.examName}</option>`).join('');
+  const saved = getExamGoal();
+  if (saved && saved.id) sel.value = saved.id;
+  selectedGoal = sel.value;
+
+  await loadPlan();
+  await loadTopicsForLog(sel.value);
+}
+
+async function onGoalChange() {
+  selectedGoal = document.getElementById('goal-select').value;
+  saveExamGoal({ id: selectedGoal });
+  await loadPlan();
+  await loadTopicsForLog(selectedGoal);
+}
+
+async function loadPlan() {
+  try {
+    const res = await API.getPlan(student.id, selectedGoal);
+    allItems  = (res.data && res.data.items) || [];
+    renderCalendar();
+    renderToday();
+    renderList();
+  } catch {
+    allItems = [];
+    renderCalendar();
+  }
+}
+
+function renderCalendar() {
+  document.getElementById('cal-label').textContent = MONTHS[curMonth] + ' ' + curYear;
+  const grid     = document.getElementById('cal-grid');
+  const today    = new Date().toISOString().split('T')[0];
+  const grouped  = {};
+  allItems.forEach(it => { if (!grouped[it.scheduledDate]) grouped[it.scheduledDate]=[]; grouped[it.scheduledDate].push(it); });
+
+  let html = DAYS.map(d => `<div class="cal-header">${d}</div>`).join('');
+  const firstDay   = new Date(curYear, curMonth, 1).getDay();
+  const daysInMon  = new Date(curYear, curMonth+1, 0).getDate();
+
+  for (let i = 0; i < firstDay; i++) html += '<div class="cal-day empty"></div>';
+
+  for (let day = 1; day <= daysInMon; day++) {
+    const ds    = `${curYear}-${String(curMonth+1).padStart(2,'0')}-${String(day).padStart(2,'0')}`;
+    const items = grouped[ds] || [];
+    const isToday = ds === today;
+    const allDone = items.length > 0 && items.every(i=>i.completed);
+    const isSel   = ds === selectedDate;
+
+    const dots = items.slice(0,6).map(it => {
+      const c = it.completed ? 'var(--bg-3)' : it.sessionType==='QUIZ'?'#fbbf24':it.sessionType==='REVISION'?'#34d399':'#60a5fa';
+      return `<div class="cal-dot" style="background:${c}"></div>`;
+    }).join('');
+
+    let cls = 'cal-day';
+    if (isToday) cls += ' today';
+    if (allDone && items.length > 0) cls += ' all-done';
+    if (isSel)   cls += ' selected';
+
+    html += `<div class="${cls}" onclick="showDay('${ds}')">
+      <div class="cal-date">${day}</div>
+      <div class="cal-dots">${dots}</div>
+      ${items.length > 0 ? `<div class="cal-done-text">${items.filter(i=>i.completed).length}/${items.length}</div>` : ''}
+    </div>`;
+  }
+
+  grid.innerHTML = html;
+  if (selectedDate) showDay(selectedDate, false);
+}
+
+function showDay(ds, scroll = true) {
+  selectedDate = ds;
+  renderCalendar();
+
+  const items = allItems.filter(i => i.scheduledDate === ds);
+  const det   = document.getElementById('day-detail');
+
+  if (items.length === 0) {
+    det.innerHTML = `<div class="day-detail-card"><div class="day-detail-title">${formatDateLong(ds)}</div><p style="color:var(--text-2);font-size:0.875rem">Nothing scheduled.</p></div>`;
+  } else {
+    det.innerHTML = `<div class="day-detail-card">
+      <div class="day-detail-title">
+        <span>${formatDateLong(ds)}</span>
+        <span style="font-size:0.8rem;color:var(--text-2);font-weight:400">${items.filter(i=>i.completed).length}/${items.length} done</span>
+      </div>
+      ${renderItems(items, 'day')}
+    </div>`;
+  }
+
+  if (scroll) det.scrollIntoView({ behavior:'smooth', block:'nearest' });
+}
+
+function renderItems(items, prefix) {
+  return items.map(item => {
+    const typeColor = item.sessionType==='QUIZ'?'#fbbf24':item.sessionType==='REVISION'?'#34d399':'#60a5fa';
+    return `<div class="plan-row ${item.completed?'done':''}" id="${prefix}-${item.id}">
+      <div class="check-box" onclick="markDone('${item.id}','${prefix}')">${item.completed?'✓':''}</div>
+      <div class="plan-type-dot" style="background:${typeColor}"></div>
+      <div style="flex:1">
+        <div style="font-weight:500;font-size:0.88rem">${item.topicName}</div>
+        <div style="font-size:0.75rem;color:var(--text-2);margin-top:2px">${item.allocatedMinutes} min · <span style="color:${typeColor};text-transform:capitalize">${item.sessionType.toLowerCase()}</span></div>
+      </div>
+      ${item.sessionType==='QUIZ'&&!item.completed?`<a href="quiz.html" class="btn btn-sm" style="background:rgba(251,191,36,0.1);color:#fbbf24;border:1px solid rgba(251,191,36,0.2);font-size:0.75rem">Quiz</a>`:''}
+    </div>`;
+  }).join('');
+}
+
+function renderToday() {
+  const today = new Date().toISOString().split('T')[0];
+  const items = allItems.filter(i => i.scheduledDate === today);
+  const div   = document.getElementById('today-items');
+  div.innerHTML = items.length ? renderItems(items,'today') :
+    renderEmpty('📋','Nothing today','No items scheduled for today.');
+}
+
+function renderList() {
+  const grouped = {};
+  const today   = new Date().toISOString().split('T')[0];
+  allItems.forEach(it => { if (!grouped[it.scheduledDate]) grouped[it.scheduledDate]=[]; grouped[it.scheduledDate].push(it); });
+  const div = document.getElementById('list-items');
+  const entries = Object.entries(grouped).filter(([d]) => d >= today).slice(0,14);
+  div.innerHTML = entries.map(([date, items]) => `
+    <div style="margin-bottom:16px">
+      <div style="font-size:0.75rem;font-weight:600;color:var(--text-2);text-transform:uppercase;letter-spacing:0.06em;margin-bottom:8px;padding-bottom:6px;border-bottom:1px solid var(--border)">
+        ${date===today?'📌 ':''} ${formatDate(date)} · ${items.filter(i=>i.completed).length}/${items.length} done
+      </div>
+      ${renderItems(items,'list')}
+    </div>`).join('');
+}
+
+async function markDone(id, prefix) {
+  const res = await API.markComplete(id);
+  if (res.success) {
+    const it = allItems.find(i => i.id === id);
+    if (it) it.completed = true;
+    renderCalendar();
+    renderToday();
+    renderList();
+    if (selectedDate) showDay(selectedDate, false);
+    toast('Marked complete ✓', 'success');
+  }
+}
+
+function changeMonth(dir) {
+  curMonth += dir;
+  if (curMonth > 11) { curMonth=0; curYear++; }
+  if (curMonth < 0)  { curMonth=11; curYear--; }
+  selectedDate = null;
+  document.getElementById('day-detail').innerHTML = '';
+  renderCalendar();
+}
+
+function switchTab(tab) {
+  document.querySelectorAll('.tab-btn').forEach((b,i) =>
+    b.classList.toggle('active', ['calendar','today','list'][i]===tab));
+  document.getElementById('view-calendar').style.display = tab==='calendar'?'block':'none';
+  document.getElementById('view-today').style.display    = tab==='today'?'block':'none';
+  document.getElementById('view-list').style.display     = tab==='list'?'block':'none';
+}
+
+async function generatePlan() {
+  if (!selectedGoal) return;
+  toast('Generating plan...', 'info');
+  const res = await API.generatePlan(student.id, selectedGoal);
+  if (res.success) { toast('Plan generated! ✓', 'success'); loadPlan(); }
+  else toast(res.message||'Failed','error');
+}
+
+async function triggerML() {
+  if (!selectedGoal) return;
+  const btn = document.getElementById('ml-btn');
+  btn.innerHTML = '<div class="spinner"></div> Analysing...';
+  btn.disabled  = true;
+  try {
+    const res = await API.regeneratePlan(student.id, selectedGoal);
+    if (res.success) { toast('Plan adapted by ML! 🤖', 'success'); loadPlan(); }
+    else toast(res.message||'ML failed. Is Python running?','error');
+  } catch { toast('Make sure Python ML service is running on port 5000','error'); }
+  finally { btn.innerHTML = '🤖 ML Replan'; btn.disabled = false; }
+}
+
+// Log session
+async function loadTopicsForLog(goalId) {
+  const res    = await API.getTopics(goalId);
+  const topics = res.data || [];
+  document.getElementById('log-topic').innerHTML =
+    topics.map(t => `<option value="${t.id}">${t.topicName}</option>`).join('');
+  document.getElementById('log-date').value = new Date().toISOString().split('T')[0];
+}
+
+function openLogModal() { document.getElementById('log-modal').classList.add('show'); }
+function closeModal()    { document.getElementById('log-modal').classList.remove('show'); }
+
+async function submitLog() {
+  const topicId = document.getElementById('log-topic').value;
+  const date    = document.getElementById('log-date').value;
+  const start   = document.getElementById('log-start').value;
+  const end     = document.getElementById('log-end').value;
+
+  if (!topicId || !date || !start || !end) { toast('Fill all fields','error'); return; }
+  if (start >= end) { toast('End time must be after start','error'); return; }
+
+  const res = await API.logStudyTime({
+    studentId: student.id, topicId,
+    startTime: `${date}T${start}:00`,
+    endTime:   `${date}T${end}:00`,
+    notes: document.getElementById('log-notes').value
+  });
+
+  if (res.success) { toast('Session logged ✓', 'success'); closeModal(); }
+  else toast('Failed to log session','error');
+}
+
+document.getElementById('log-modal').addEventListener('click', e => {
+  if (e.target === document.getElementById('log-modal')) closeModal();
+});
+
+function logout() { clearSession(); window.location.href = '../index.html'; }
+
+init();
+</script>
+</body>
+</html>
